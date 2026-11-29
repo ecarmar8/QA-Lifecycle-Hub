@@ -1,4 +1,4 @@
-# Agentic QA Hub
+# QA Lifecycle Hub
 
 **Turn a user story into a QA decision backed by evidence.** Agentic QA Hub brings together 35 numbered QA skills, a runnable Playwright suite, business-readable Gherkin results, and small Python examples for machine learning and LLM evaluation.
 
