@@ -179,7 +179,7 @@ flowchart TD
 
 ### Install the workflow
 
-For an existing installation, copy the new `remittance-quality-workbench/` directory and root workflow into the repository. If an earlier scheduled remittance workflow is still enabled, disable it in **Actions** after verifying the new workflow to avoid duplicate scheduled runs. Move any agent reports you want to retain into the new workbench folder and keep them local.
+For an existing installation, copy the new `remittance-quality-workbench/` directory and root workflow into the repository. If an older remittance workflow is present in the repository, remove that legacy file in the same commit to keep a single schedule. Move any agent reports you want to retain into the new workbench folder and keep them local.
 
 1. On GitHub, open the repository's **Code** tab and select `main`.
 2. If `.github/workflows/remittance-quality.yml` exists, open it and use the pencil to edit it. Otherwise, select **Add file → Create new file** and enter that exact path. The workflow belongs under the repository root.
@@ -216,3 +216,7 @@ A manual run verifies that the jobs work. A later run labeled **schedule** verif
 5. Review failed and blocked checks, confirm coverage against acceptance criteria, and use the outcomes to refine the next iteration.
 
 Use the remittance application as a runnable reference. Keep project-specific credentials, work items, test data, and generated reports in their approved locations.
+
+## Verify a failure and report quality impact
+
+Open **Manual API verification** to repeat an acceptance criterion with explicit HTTP requests and responses. The workbench also renders an exportable **Quality impact report** with risk mitigation, residual risk, verified pre-release defects and production escapes. See [manual verification and reporting](remittance-quality-workbench/README.md#reproduce-a-failed-scenario-manually) for the commands and evidence requirements.

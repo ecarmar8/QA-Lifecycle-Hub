@@ -1,0 +1,18 @@
+{
+  "release": "USD remittance controls",
+  "window": "Release R12 · Illustrative 14-day observation",
+  "source": "Synthetic demonstration data",
+  "risks": [
+    {"id":"R-01","item":"Duplicate payment after retry","severity":"Critical","status":"Mitigated","evidence":"PAY-101 AC2 replay verified"},
+    {"id":"R-02","item":"Cross-transfer reference collision","severity":"High","status":"Mitigated","evidence":"PAY-102 AC5 isolation verified"},
+    {"id":"R-03","item":"Incorrect USD amount stored","severity":"High","status":"Mitigated","evidence":"PAY-104 AC8 validated"},
+    {"id":"R-04","item":"Partner recovery under a sustained outage","severity":"High","status":"Open","evidence":"PAY-103 AC7 covers browser recovery with a stub. Partner sandbox verification remains pending."}
+  ],
+  "defects": [
+    {"id":"D-01","item":"Concurrent retries created two transfers","severity":"Critical","status":"Verified before release","evidence":"QA finding · RC regression retest passed"},
+    {"id":"D-02","item":"Invalid amount reserved a reference","severity":"High","status":"Verified before release","evidence":"QA finding · RC correction and replay verified"},
+    {"id":"D-03","item":"USD precision validation sent invalid data","severity":"High","status":"Verified before release","evidence":"QA finding · RC request interception verified"},
+    {"id":"D-04","item":"Conflicting amount produced unclear feedback","severity":"Medium","status":"Verified before release","evidence":"QA finding · RC API response verified"},
+    {"id":"D-05","item":"Receipt timestamp displayed in the wrong time zone","severity":"Medium","status":"Escaped to production","evidence":"Illustrative production incident · Investigation open"}
+  ]
+}

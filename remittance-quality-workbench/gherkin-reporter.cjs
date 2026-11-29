@@ -67,7 +67,7 @@ class GherkinReporter {
       const input = test.title.match(/rejects invalid amount (.+)$/)?.[1];
       const label = input ? name + ' (' + given.replace(/^The request contains /, '').replace(/\.$/, '') + ')' : name;
       const story = test.title.match(/\bPAY-\d+\b/)?.[0];
-      return { story, reference, name: label, given, when, then, status, actual };
+      return { story, reference, manualScenario: input ? reference + ':' + input : reference, name: label, given, when, then, status, actual };
     });
     const directory = join(__dirname, 'results');
     mkdirSync(directory, { recursive: true });

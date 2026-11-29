@@ -4,7 +4,8 @@
   "scripts": {
     "test": "playwright test",
     "report": "playwright show-report",
-    "start": "node app.cjs"
+    "start": "node app.cjs",
+    "report:impact": "node quality-impact.cjs"
   },
   "type": "commonjs",
   "devDependencies": {

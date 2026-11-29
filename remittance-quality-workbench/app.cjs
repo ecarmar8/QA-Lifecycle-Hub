@@ -1,3 +1,4 @@
+const { renderQualityImpact } = require('./quality-impact.cjs');
 const { readFile } = require('node:fs/promises');
 const { join } = require('node:path');
 const { createServer } = require('node:http');
@@ -43,6 +44,8 @@ const html = `<!doctype html>
   .badge[data-state=passed] { background: #dff4e7; color: #125532; }
   .badge[data-state=failed] { background: #fce4e8; color: #8d1830; }
   .badge[data-state=pending] { background: #fff1b8; color: #644500; }
+  #scenario-lab pre { background: #eef4f8; padding: 14px; border-radius: 8px; overflow: auto; max-height: 340px; }
+  #scenario-lab select { font: inherit; max-width: 100%; padding: 8px; margin: 0 8px 12px 0; }
   .suite details { border-top: 1px solid #d3dfe9; padding: 12px 0; }
   .suite li { margin-bottom: 8px; }
   .suite summary { cursor: pointer; font-weight: 650; }
@@ -70,6 +73,16 @@ const html = `<!doctype html>
     <input id="agent-file" type="file" accept=".json,application/json">
     <p id="agent-summary" aria-live="polite">Choose the JSON report produced by your agent.</p>
     <div id="agent-results"></div>
+  </section>
+  <section class="suite" id="scenario-lab" aria-labelledby="lab-heading">
+    <header><h2 id="lab-heading">Manual API verification</h2><a href="/quality-impact">Quality impact report</a></header>
+    <p>Simulates an API-client test, similar to Postman or ReadyAPI. Requests go to the local synthetic API. The transcript shows HTTP status and response data.</p>
+    <label for="manual-scenario">Scenario</label>
+    <select id="manual-scenario"></select>
+    <button id="run-manual-scenario" type="button">Run selected scenario</button>
+    <span id="manual-outcome" class="badge" aria-live="polite"></span>
+    <dl><dt>Given</dt><dd id="lab-given"></dd><dt>When</dt><dd id="lab-when"></dd><dt>Then</dt><dd id="lab-then"></dd></dl>
+    <pre id="manual-transcript" aria-label="API request and response transcript"></pre>
   </section>
   <div class="grid">
     <section aria-labelledby="form-heading">
@@ -268,6 +281,14 @@ async function refreshResults() {
         steps.append(term, description);
       }
       details.append(summary, steps);
+      if (scenario.reference) {
+        const reproduce = document.createElement('button');
+        reproduce.type = 'button';
+        reproduce.className = 'secondary';
+        reproduce.dataset.reproduce = scenario.manualScenario || scenario.reference;
+        reproduce.textContent = 'Reproduce this scenario';
+        details.append(reproduce);
+      }
       return details;
     }));
     refreshStatus.textContent = 'Last checked ' + new Date().toLocaleTimeString('en-US');
@@ -282,6 +303,7 @@ async function refreshResults() {
 refreshButton.addEventListener('click', refreshResults);
 refreshResults();
 </script>
+<script src="/manual-scenarios.js"></script>
 </body>
 </html>`;
 
@@ -291,6 +313,22 @@ function json(response, status, body) {
 }
 
 createServer(async (request, response) => {
+  if (request.method === 'GET' && ['/manual-scenarios.js', '/quality-impact'].includes(request.url)) {
+    const script = request.url === '/manual-scenarios.js';
+    try {
+      const page = script ? await readFile(join(__dirname, 'manual-scenarios.js'), 'utf8')
+        : renderQualityImpact(JSON.parse(await readFile((process.env.QUALITY_IMPACT_DATA || join(__dirname, 'quality-impact-data.json')), 'utf8')));
+      response.writeHead(200, { 'Content-Type': (script ? 'text/javascript' : 'text/html') + '; charset=utf-8' });
+      return response.end(page);
+    } catch (error) {
+      if (!script && error.code === 'ENOENT') {
+        response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        return response.end('<!doctype html><html lang="en"><meta charset="utf-8"><title>Quality impact</title><main style="max-width:42rem;margin:4rem auto;font:1rem system-ui"><a href="/">Back to workbench</a><h1>Quality impact report</h1><p>No release evidence has been loaded. Save reviewed release evidence as <code>quality-impact-data.json</code> in the workbench directory, then reload this page.</p></main></html>');
+      }
+      return json(response, 500, { error: 'Unable to open the requested resource: ' + (error.code ? 'Check the configured evidence file.' : error.message) });
+    }
+  }
+
   if (request.method === 'GET' && request.url === '/') {
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return response.end(html);

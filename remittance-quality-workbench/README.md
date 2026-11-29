@@ -112,3 +112,34 @@ The script trains a fresh classifier on each run. It prints the results in Power
 Open `ml/train.py`. Start with the synthetic inputs and labels, point to `model.fit(x_train, y_train)`, and show the baseline and test results. The output compares the model with an exact-match baseline and shows how validation selects a decision threshold before held-out evaluation. Production validation would need representative examples, more features, and a separate evaluation set with realistic variation. This is a classifier, a common type of machine learning. Fine-tuning a language model uses text tokens and updates the parameters of a pretrained language model.
 
 > I give the model labeled examples, fit a small decision tree, and compare it with a baseline on separate examples. I show missed duplicates and false alerts because those errors matter to the business.
+
+## Reproduce a failed scenario manually
+
+1. Run `npm start` and open [the workbench](http://127.0.0.1:4173/).
+2. Under **Automated test results**, expand the failed check and choose **Reproduce this scenario**, or select AC3 directly under **Manual API verification**.
+3. Click **Run selected scenario**. AC3 sends one USD 250.00 request, reuses the same reference for USD 500.00, then reads the original record. Expect **201 → 409 → 200** and an unchanged amount of 25,000 cents. Inspect the full request and response transcript.
+4. For AC7, the first response is simulated locally. For AC8, use the browser form to enter the invalid amount, read the English validation, then correct it. The manual harness reports its own outcome. Automated evidence comes from Playwright.
+
+## Export the management report
+
+Click **Quality impact report** in the workbench to view the current release evidence. Each KPI includes its formula. The bar tooltips show counts and percentages, and the table shows the evidence behind each risk or defect.
+
+After creating your release evidence file, open a terminal in this directory to produce a standalone HTML report:
+
+```powershell
+npm run report:impact
+```
+
+Open `quality-impact.html` in your browser. To report a real release, copy `quality-impact.sample.json` to a local `quality-impact-data.json`. Replace the release, observation window, source, risks, defect outcomes and evidence with reviewed records. Use unique IDs, and record a mitigation or verified fix only when supported by evidence. Keep sensitive data local. Then run:
+
+```powershell
+npm run report:impact -- quality-impact-data.json quality-impact.html
+```
+
+To preview that dataset in the workbench, set `$env:QUALITY_IMPACT_DATA = 'quality-impact-data.json'` before `npm start`. The built-in sample shows synthetic numbers, including a simulated escaped defect. The GitHub Actions evidence artifact includes the actual Playwright outputs. Use the same release and observation window for the defect counts and rate.
+
+### Select a manual scenario and supply release evidence
+
+The scenario selector includes every acceptance criterion and all five AC4 input variations. The **Reproduce this scenario** button opens the selected automated result in the manual harness. AC8 opens the browser form for field validation.
+
+**Quality impact report** and `npm run report:impact` read `quality-impact-data.json` by default. Without that file the page asks for evidence and the export exits with an error. Use `quality-impact.sample.json` only to learn the schema or opt into a synthetic preview. Populate the real input from reviewed risk and defect records for the same release and observation window. Use one record per unique ID and provide evidence for classifications. Run the export again after updating the input. Playwright and CI produce execution evidence, which must be linked to reviewed records before it contributes to management indicators.
