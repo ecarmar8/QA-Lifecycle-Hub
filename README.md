@@ -21,7 +21,7 @@ flowchart TD
     G -->|"Passes on main"| D["Temporary staging smoke"]
 ```
 
-| Component | Responsibility | Evidence to show |
+| Component | Responsibility | Outputs |
 | --- | --- | --- |
 | QA Hub | Assess requirements, dependencies, business risks and testability. Design scenarios and choose automation layers. | Story references, risks, cases and recommendations. |
 | Playwright MCP | Give a compatible agent tools to interact with the running browser. | Browser tool calls and observed form behavior. |
@@ -99,9 +99,9 @@ py -3.12 -m venv .ml-venv
 .\.ml-venv\Scripts\python.exe ml/train.py
 ```
 
-Open [ml/train.py](playwright-demo/ml/train.py). The classifier uses whether two requests share a reference and amount to predict whether a reviewer should inspect the pair. Point to `fit()` for training and `predict()` for evaluation. The baseline misses two duplicates and the decision tree flags both on four synthetic evaluation examples. The data are deliberately small and repeat feature patterns. In a real system, use a representative split and review errors by business impact. Persist the trained model and its feature schema if a later run needs to reuse the weights. This demo trains and evaluates on each invocation.
+Open [ml/train.py](playwright-demo/ml/train.py). The classifier uses whether two requests share a reference and amount to predict whether a reviewer should inspect the pair. The `fit()` call trains the classifier and `predict()` generates evaluation predictions. The baseline misses two duplicates and the decision tree flags both on four synthetic evaluation examples. The data are deliberately small and repeat feature patterns. In a real system, use a representative split and review errors by business impact. Persist the trained model and its feature schema if a later run needs to reuse the weights. This demo trains and evaluates on each invocation.
 
-The QA agent uses a pretrained language model and authored skills. The Python decision tree is trained separately. [eval.py](playwright-demo/eval.py) checks a small labeled LLM evaluation set and can score answer codes, retrieval hits and citation IDs. To rehearse with a real model, [use the live exercise](playwright-demo/PROMPT-CLAUDE.md), save its JSON and inspect the answer text against the source. The CI baseline uses a synthetic fixture to verify the evaluator. A production model gate would require candidate outputs, representative cases and agreed thresholds.
+The QA agent uses a pretrained language model and authored skills. The Python decision tree is trained separately. [eval.py](playwright-demo/eval.py) checks a small labeled LLM evaluation set and can score answer codes, retrieval hits and citation IDs. To evaluate an actual model response, [use the live exercise](playwright-demo/PROMPT-CLAUDE.md), save its JSON and inspect the answer text against the source. The CI baseline uses a synthetic fixture to verify the evaluator. A production model gate would require candidate outputs, representative cases and agreed thresholds.
 
 ## 5. Configure CI/CD in the existing GitHub repository
 
@@ -144,10 +144,12 @@ Read the five fields as **minute, hour, day of month, month, day of week**.
 
 A manual run verifies that the jobs work. A later run labeled **schedule** verifies that the trigger fired. GitHub may queue scheduled runs during busy periods. Check that the workflow is active and present on the default branch if the scheduled run does not appear. See [GitHub Actions trigger documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 
-## Interview walkthrough
+## Adopt the workflow in another project
 
-1. Show the risk and the Given–When–Then scenario created by QA Hub.
-2. Show Playwright MCP inspecting the form and explain where Planner, Generator and Healer fit.
-3. Run the suite and open the plain-English AC2 result.
-4. Run the Python classifier and explain missed duplicates and false alerts. Show the LLM evaluator as a separate test activity.
-5. Open GitHub Actions and show the actual run, report artifacts and temporary staging smoke job.
+1. Open the target repository in your agent client and provide the story, acceptance criteria, relevant contracts, and approved test environment.
+2. Start with dependency analysis, risk analysis, and test design. Add specialized skills for the interfaces, data, or nonfunctional requirements in scope.
+3. Review proposed scenarios and assign stable identifiers before implementing browser or API checks. Use a small executable suite to confirm setup and reporting before expanding coverage.
+4. Configure the target repository's workflow paths, test command, schedule, and artifact retention. Verify one manual run before relying on scheduled execution.
+5. Review failed and blocked checks, confirm coverage against acceptance criteria, and use the outcomes to refine the next iteration.
+
+Use the remittance application as a runnable reference. Keep project-specific credentials, work items, test data, and generated reports in their approved locations.

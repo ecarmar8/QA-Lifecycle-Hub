@@ -44,13 +44,10 @@ npm run report
 
 The demo workflow runs the quality checks, saves test evidence, and runs a smoke check on the tested package in a temporary runner after CI passes on main. For a copy under `playwright-demo/` in an existing repository, place the workflow at `.github/workflows/playwright-demo.yml` in the repository root. Set the quality job's `defaults.run.working-directory` to `playwright-demo`, set `cache-dependency-path` to `playwright-demo/package-lock.json`, and prefix the quality job's artifact paths with `playwright-demo/`. Keep `app.cjs` and `smoke.cjs` together in the candidate artifact.
 
-## Interview narration
-
-> Given a remittance amount and a new request key, when two identical requests arrive at the same time, then one creates the transfer and the other returns the existing record. Here the panel shows the HTTP status and transfer ID for both responses. Playwright asserts the same behavior in CI.
 
 ## Show automated results in Gherkin
 
-Stop the demo server with Ctrl+C. Run `npm test` to execute all nine checks, then run `npm start` and reopen the remittance page. Under **Automated test results**, expand a scenario to read **Given**, **When**, **Then**, and **Actual result**. The summary shows how many checks passed in the latest run. A filtered run such as `-g AC2` replaces the results with that run's smaller set. Run the full suite again before presenting all nine checks.
+Stop the demo server with Ctrl+C. Run `npm test` to execute all nine checks, then run `npm start` and reopen the remittance page. Under **Automated test results**, expand a scenario to read **Given**, **When**, **Then**, and **Actual result**. The summary shows how many checks passed in the latest run. A filtered run such as `-g AC2` replaces the results with that run's smaller set. Run the full suite again to restore the full set of nine checks.
 
 The page reads `results/gherkin.json`, which Playwright writes at the end of the run. The HTML report remains available through `npm run report` for technical details and traces.
 
@@ -59,7 +56,7 @@ The page reads `results/gherkin.json`, which Playwright writes at the end of the
 1. In VS Code, provide PAY-101 and `agent-work.example.json` as context to the QA Hub agent.
 2. Say: **“Use skills 3, 4, 5, and 9 on PAY-101. Save the findings as agent-work.json using the example structure.”** Skill 3 analyzes dependencies, skill 4 assesses risk, skill 5 designs tests, and skill 9 recommends an automation strategy. In a chat without file access, save the returned JSON yourself.
 3. On the page, under **Agent work**, select `agent-work.json`. Expand each section. The reference next to each item links it to an acceptance criterion. The designed cases use Given, When, and Then.
-4. For rehearsal, load `agent-work.example.json`. The page identifies it as a worked example. Load a fresh agent report in the interview to show what your own agents produced.
+4. To verify the import, load `agent-work.example.json`. The page identifies it as a worked example. Load a generated report to review findings from a specific story.
 5. Open **Automated test results** below it to show what Playwright actually ran.
 
 ## Explain the skill numbers and coverage

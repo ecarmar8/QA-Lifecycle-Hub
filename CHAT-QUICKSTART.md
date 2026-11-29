@@ -13,7 +13,7 @@ Then use short English commands:
 
 Discovery by ID or sprint needs an authorized Jira or Azure DevOps read connector in the selected client. Story text supplied in chat works with the embedded catalog. Both the active story set and the current story are tracked in the conversation. For a new conversation, load the instructions and provide or discover the story set again. Use supplied test logs with skill 11 when available. When logs are missing, it can identify the evidence needed to triage.
 
-## Rehearsal
+## Verify the agent workflow
 
 1. Start a chat with the instructions loaded. Paste PAY-101 with acceptance criteria for 201, 200 and 409. Confirm it uses skills 2, 4, and 5 by default.
 2. Enter “Use skills 4, 5, 6, and 11 for all stories.” Confirm the response lists the four selected skills, ties results to PAY-101, and requests failure evidence for triage if none was supplied.
