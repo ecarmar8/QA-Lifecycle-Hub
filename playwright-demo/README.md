@@ -69,11 +69,45 @@ Under **Agent work**, the count comes from the cases in the imported agent repor
 
 Run from the demo folder in the existing repository:
 
-```powershell
-py -3.12 -m venv .ml-venv
-.\.ml-venv\Scripts\python.exe -m pip install -r ml/requirements.txt
-.\.ml-venv\Scripts\python.exe ml/train.py
-```
+### Run the Python example on Windows
+
+**Goal:** Train a decision tree on synthetic examples and see how well it flags possible duplicate transfers. The script runs from the terminal and prints its evaluation there.
+
+1. **Open the right folder.** In Visual Studio Code, open the repository folder that contains this project's `playwright-demo` directory. Open **Terminal → New Terminal** and select **PowerShell**. If the terminal is at the repository root, enter the demo folder:
+
+   ```powershell
+   cd playwright-demo
+   ```
+
+   If your terminal path already ends in `playwright-demo`, stay there. Run `Get-ChildItem ml` and check that it lists `train.py` and `requirements.txt`.
+
+2. **Check Python.** Run `py -3.12 --version`. Expect `Python 3.12.x`. If PowerShell cannot find `py` or reports that 3.12 is unavailable, install Python 3.12 for Windows with the Python launcher, open a new terminal, and repeat the check.
+
+3. **Create a local Python environment (first run only).**
+
+   ```powershell
+   py -3.12 -m venv .ml-venv
+   ```
+
+   `py -3.12` selects Python 3.12. `-m venv` runs Python's virtual environment module. `.ml-venv` is the folder it creates inside `playwright-demo`. The environment keeps this project's libraries separate from other Python projects. The command can finish quietly. Run `Test-Path .\.ml-venv\Scripts\python.exe` and expect `True`.
+
+4. **Install the libraries (first run and whenever the requirements change).**
+
+   ```powershell
+   .\.ml-venv\Scripts\python.exe -m pip install -r ml/requirements.txt
+   ```
+
+   This runs `pip` with the Python executable inside the new environment. The `-r` option reads the list of packages in `ml/requirements.txt`, including scikit-learn. Wait for the terminal prompt to return. You may see `Successfully installed` or `Requirement already satisfied`. If the script later reports `No module named 'sklearn'`, repeat this step and check the installation output. If it cannot find `ml/requirements.txt`, check your working directory in step 1.
+
+5. **Train and evaluate the model (run whenever you want).**
+
+   ```powershell
+   .\.ml-venv\Scripts\python.exe ml/train.py
+   ```
+
+   This runs `train.py` using the installed libraries. The output lists eight training examples and four evaluation examples. The baseline misses two duplicates. The decision tree flags both with zero false alerts on this small synthetic evaluation set. The printed tree shows the rules learned from the data. For the next run, return to `playwright-demo` and run only this command if the environment and dependencies are already in place.
+
+The script trains a fresh classifier on each run. It prints the results in PowerShell. Playwright test results and the QA agent report are produced by their own commands.
 
 Open `ml/train.py`. Start with the synthetic inputs and labels, point to `model.fit(x_train, y_train)`, and show the baseline and test results. The baseline misses two duplicates. The tree flags both with no false alerts on these four examples. The test rows are separate examples with overlapping feature patterns, so this illustrates training and evaluation mechanics. Production validation would need representative examples, more features, and a separate evaluation set with realistic variation. This is a classifier, a common type of machine learning. Fine-tuning a language model uses text tokens and updates the parameters of a pretrained language model.
 
