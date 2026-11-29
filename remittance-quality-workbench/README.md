@@ -122,7 +122,7 @@ Open `ml/train.py`. Start with the synthetic inputs and labels, point to `model.
 
 ## Export the management report
 
-Click **Quality impact report** in the workbench to view the current release evidence. Each KPI includes its formula. The bar tooltips show counts and percentages, and the table shows the evidence behind each risk or defect.
+Click **Quality impact report** in the workbench to view the current release evidence. Each KPI shows an individual bar, its underlying counts, and the formula beside it. When the chart has no denominator, it explains that no records are available. The bar tooltips show counts and percentages, and the table shows the evidence behind each risk or defect.
 
 After creating your release evidence file, open a terminal in this directory to produce a standalone HTML report:
 

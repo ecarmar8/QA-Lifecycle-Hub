@@ -43,6 +43,12 @@ function renderQualityImpact(report, { standalone = false } = {}) {
     ['Defects caught and verified before release', contained.length, 'Count of distinct QA defects fixed and retested before release', contained.filter(high).length + ' high or critical', 'good'],
     ['Production defect escape rate', percent(escaped.length, resolved), 'Escaped defects ÷ (verified pre-release defects + escaped defects) × 100', escaped.length + ' escaped of ' + resolved + ' classified defects', escaped.length ? 'bad' : 'good'],
   ];
+  const chartData = [
+    [verifiedRisks, criticalRisks.length, 'High or critical risks'],
+    [residual, criticalRisks.length, 'High or critical risks'],
+    [contained.length, report.defects.length, 'All logged defects'],
+    [escaped.length, resolved, 'Classified defects'],
+  ];
   const segments = [
     ['Verified before release', contained.length, 'good'],
     ['Escaped to production', escaped.length, 'bad'],
@@ -60,7 +66,7 @@ header{background:#10283e;color:#fff;padding:34px 0}main,.wrap{width:min(1120px,
 h1{font-size:clamp(2rem,5vw,3.2rem);margin:.2em 0}h2{margin:0 0 14px}p{margin:4px 0 10px}
 header a{color:#bfe6fa}main section{margin-bottom:18px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 article,.surface{background:white;border:1px solid #dae3ed;border-radius:14px;padding:18px;box-shadow:0 6px 20px #142b4410}
-article h2{font-size:1rem;min-height:3em}.value{font-size:2.5rem;font-weight:750}.formula{font-size:.84rem;color:#334b64;border-top:1px solid #e1e8f0;padding-top:9px}
+article h2{font-size:1rem;margin-bottom:12px}.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}.metric{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}.metric .formula{border:0;border-left:1px solid #dbe4ef;padding:0 0 0 12px}.meter{height:12px;margin:10px 0 4px;background:#e7edf4;border-radius:16px;overflow:hidden}.meter span{display:block;height:100%;border-radius:16px}.meter .good{background:#218451}.meter .warn{background:#d49a11}.meter .bad{background:#b22e4b}@media(max-width:360px){.metric{grid-template-columns:1fr}.metric .formula{border-left:0;padding-left:0}}.value{font-size:2.5rem;font-weight:750}.formula{font-size:.84rem;color:#334b64;border-top:1px solid #e1e8f0;padding-top:9px}
 .pill{display:inline-block;border-radius:20px;padding:3px 9px;font-size:.84rem;font-weight:700}
 .good{background:#d9f4e5;color:#145a39}.warn{background:#fff0ba;color:#694800}.bad{background:#fce0e6;color:#891a35}
 .bar{display:flex;min-height:27px;border-radius:7px;overflow:hidden;background:#e7edf4;margin:12px 0}
@@ -72,9 +78,16 @@ small{display:block;color:#334b64}@media print{body{background:#fff}header,artic
 <header><div class="wrap">${standalone ? '' : '<a href="/">Back to workbench</a>'}
 <h1>Quality impact report</h1><p>${escape(report.release)} · ${escape(report.window)}</p><strong>${escape(report.source)}</strong></div></header>
 <main>
-<section class="cards" aria-label="Management indicators">${metrics.map(([title, value, formula, note, tone]) =>
-  '<article title="' + escape(formula) + '"><h2>' + escape(title) + '</h2><span class="value pill ' + tone + '">' +
-  escape(value) + '</span><p>' + escape(note) + '</p><p class="formula"><strong>Formula</strong><br>' + escape(formula) + '</p></article>').join('')}</section>
+<section class="cards" aria-label="Management indicators">${metrics.map(([title, value, formula, note, tone], index) => {
+  const [count, total, basis] = chartData[index];
+  const label = total ? count + ' of ' + total + ' · ' + basis : 'No records in ' + basis.toLowerCase();
+  const chart = total ? '<div class="meter" role="img" aria-label="' + escape(label) + '" title="' +
+    escape(label) + '"><span class="' + tone + '" style="width:' + (count / total * 100) + '%"></span></div>' : '';
+  return '<article><h2>' + escape(title) + '</h2><div class="metric"><div><span class="value pill ' +
+    (total ? tone : 'warn') + '">' + escape(value) + '</span>' + chart + '<small>' + escape(label) +
+    '</small><p>' + escape(note) + '</p></div><p class="formula"><strong>Formula</strong><br>' +
+    escape(formula) + '</p></div></article>';
+}).join('')}</section>
 <section class="surface"><h2>Defect outcomes</h2><div class="bar" aria-label="Defect outcome distribution">${segments.filter(([, count]) => count)
   .map(([label, count, tone]) => '<span class="segment ' + tone + '" style="flex:' + count + '" title="' +
     escape(label + ': ' + count + ' (' + percent(count, report.defects.length) + ')') + '"></span>').join('')}</div>
