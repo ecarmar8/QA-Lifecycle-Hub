@@ -1,0 +1,66 @@
+name: Playwright QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Run Playwright tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: playwright-demo
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: playwright-demo/package-lock.json
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+      - name: Save test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-evidence
+          path: |
+            playwright-demo/playwright-report/
+            playwright-demo/results/
+            playwright-demo/test-results/
+
+      - name: Package the tested application
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: remittance-candidate
+          path: |
+            playwright-demo/app.cjs
+            playwright-demo/smoke.cjs
+          if-no-files-found: error
+
+  staging-smoke:
+    name: Start tested package and run smoke test
+    needs: quality
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: remittance-candidate
+      - run: node smoke.cjs
