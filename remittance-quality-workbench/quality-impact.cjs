@@ -59,7 +59,7 @@ function renderQualityImpact(report, { standalone = false } = {}) {
   const rows = [...report.risks, ...report.defects].map(row =>
     '<tr><td><strong>' + escape(row.id) + '</strong></td><td>' + escape(row.item) +
     '</td><td>' + escape(row.severity) + '</td><td><span class="pill ' + state(row.status) + '">' +
-    escape(row.status) + '</span></td><td>' + escape(row.evidence) + '</td></tr>').join('');
+    escape(row.status) + '</span></td><td>' + escape(row.evidence) + (Array.isArray(row.caseIds) && row.caseIds.length ? '<br><small>Test cases: ' + escape(row.caseIds.join(', ')) + '</small>' : '') + '</td></tr>').join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QA Impact | ${escape(report.release)}</title>
 <style>

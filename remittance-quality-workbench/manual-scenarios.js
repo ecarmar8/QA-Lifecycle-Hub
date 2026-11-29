@@ -4,34 +4,30 @@
   const run = document.querySelector('#run-manual-scenario');
   const outcome = document.querySelector('#manual-outcome');
   const panel = document.querySelector('#scenario-lab');
-  const scenarios = {
-    AC1: ['Accept a transfer', 'A new request reference and USD 250.00.', 'Submit and look up the transfer.', 'HTTP 201 followed by HTTP 200 with the same accepted USD record.'],
-    AC2: ['Prevent duplicate creation', 'Two identical requests share a new reference.', 'Send both requests concurrently.', 'HTTP 201 and 200 return one transfer ID.'],
-    AC3: ['Reject a changed amount', 'A new transfer for USD 250.00.', 'Reuse its reference for USD 500.00, then look up the original.', 'HTTP 409 rejects the change. The original amount remains USD 250.00.'],
-    AC4: ['Reject invalid amounts', 'Five invalid amounts and fresh references.', 'Submit zero, a negative number, fractional cents, text, and null.', 'Each API request returns HTTP 400.'],
-    AC5: ['Keep independent transfers isolated', 'Two new references and the same USD amount.', 'Send two concurrent requests for each reference.', 'Each group creates one transfer. The groups have different IDs.'],
-    AC6: ['Recover after invalid input', 'A fresh reference and an invalid request.', 'Correct the amount and replay it using the same reference.', 'HTTP 400, 201, and 200. The last two responses share one transfer ID.'],
-    AC7: ['Recover from a simulated outage', 'The first response is simulated as HTTP 503 inside this harness.', 'Retry against the local API and read the stored transfer.', 'The retry is accepted and the stored amount is unchanged.'],
-    AC8: ['Validate USD precision', 'The browser amount field accepts up to two decimals.', 'Submit 19.999 in the verification form, then retry with 19.99.', 'The browser blocks the invalid input and sends only the corrected request.'],
-  };
+  const browserControls = document.querySelector('#browser-scenario-controls');
+  const form = browserControls.querySelector('form');
+  const transcript = document.querySelector('#manual-transcript');
 
   function selectScenario() {
-    const [, given, when, then] = scenarios[selector.value.split(':', 1)[0]];
-    for (const [name, value] of Object.entries({ given, when, then })) {
-      document.querySelector('#lab-' + name).textContent = selector.value.startsWith('AC4:')
-        ? ({ given: 'An invalid amount of ' + selector.value.slice(4) + '.', when: 'Submit that amount with a fresh reference.', then: 'The API returns HTTP 400.' })[name]
-        : value;
+    const scenario = scenarioCatalog.find(entry => entry.id === selector.value);
+    for (const step of ['given', 'when', 'then']) {
+      document.querySelector('#lab-' + step).textContent = scenario[step];
     }
+    browserControls.hidden = true;
+    transcript.hidden = scenario.layer === 'Browser';
+    delete form.dataset.simulateUnavailable;
+    document.querySelector('#amount').value = '250.00';
+    document.querySelector('#amount-error').hidden = true;
+    document.querySelector('#amount').removeAttribute('aria-invalid');
+    form.nextElementSibling.textContent = '';
+    document.querySelector('#observed').textContent = 'Waiting for a test run.';
     output.textContent = 'No requests recorded.';
     outcome.textContent = 'Pending';
     outcome.dataset.state = 'pending';
-    run.textContent = selector.value === 'AC8' ? 'Open browser form' : 'Run selected scenario';
+    run.textContent = scenario.layer === 'Browser' ? 'Open browser controls' : 'Run selected scenario';
   }
 
-  for (const [id, [name]] of Object.entries(scenarios)) selector.add(new Option(id + ' · ' + name, id));
-  const invalidInputs = new Map([0, -1, 1.5, '25000', null].map(value => [JSON.stringify(value), value]));
-  for (const [id] of invalidInputs) selector.add(new Option('AC4 · Invalid amount ' + id, 'AC4:' + id));
-  selector.value = 'AC1';
+  for (const entry of scenarioCatalog) selector.add(new Option(entry.id + ' · ' + entry.name, entry.id));
   selector.addEventListener('change', selectScenario);
   selectScenario();
 
@@ -45,7 +41,15 @@
   });
 
   run.addEventListener('click', async () => {
-    if (selector.value === 'AC8') {
+    const scenario = scenarioCatalog.find(entry => entry.id === selector.value);
+    if (scenario.layer === 'Browser') {
+      browserControls.hidden = false;
+      const browserRetry = scenario.manualScenario === 'AC2-browser';
+      form.querySelector('button[value=retry]').hidden = !browserRetry;
+      form.querySelector('button:not([value])').hidden = browserRetry;
+      if (scenario.reference === 'AC7') form.dataset.simulateUnavailable = 'true';
+      if (scenario.reference === 'AC8') document.querySelector('#amount').value = '19.999';
+      outcome.textContent = 'Observe the browser result and compare it with Then.';
       document.querySelector('#amount').focus();
       return;
     }
@@ -75,14 +79,7 @@
 
     try {
       let passed;
-      switch (selector.value.split(':', 1)[0]) {
-        case 'AC1': {
-          const accepted = await post(25000);
-          const stored = accepted.body.id && await lookup(accepted);
-          passed = accepted.status === 201 && stored?.status === 200 && sameTransfer(accepted, stored) &&
-            stored.body.amount === 25000 && stored.body.currency === 'USD' && stored.body.status === 'ACCEPTED';
-          break;
-        }
+      switch (scenario.reference) {
         case 'AC2': {
           const pair = await Promise.all([post(25000), post(25000)]);
           passed = replay(...pair);
@@ -97,14 +94,17 @@
           break;
         }
         case 'AC4': {
-          const amounts = selector.value === 'AC4' ? [...invalidInputs.values()] : [invalidInputs.get(selector.value.slice(4))];
-          const results = await Promise.all(amounts.map(amount => post(amount, crypto.randomUUID())));
-          passed = results.every(result => result.status === 400);
+          const result = await post(JSON.parse(scenario.manualScenario.slice(4)));
+          passed = result.status === 400;
           break;
         }
         case 'AC5': {
           const [a, b, c, d] = await Promise.all([post(25000), post(25000, otherKey), post(25000), post(25000, otherKey)]);
-          passed = replay(a, c) && replay(b, d) && !sameTransfer(a, b);
+                    const validPairs = replay(a, c) && replay(b, d) && !sameTransfer(a, b);
+          const records = validPairs ? await Promise.all([lookup(a), lookup(b)]) : [];
+          passed = validPairs && records.every((record, index) => record.status === 200 &&
+            sameTransfer(record, [a, b][index]) && record.body.amount === 25000 &&
+            record.body.currency === 'USD' && record.body.status === 'ACCEPTED');
           break;
         }
         case 'AC6': {
@@ -114,14 +114,7 @@
           passed = rejected.status === 400 && accepted.status === 201 && repeated.status === 200 && sameTransfer(accepted, repeated);
           break;
         }
-        case 'AC7': {
-          transcript.push({ simulation: 'No API request sent for this stubbed response.', response: { status: 503 } });
-          const accepted = await post(1999);
-          const stored = accepted.body.id && await lookup(accepted);
-          passed = accepted.status === 201 && stored?.status === 200 && sameTransfer(accepted, stored) &&
-            stored.body.amount === 1999 && stored.body.currency === 'USD';
-          break;
-        }
+
       }
       outcome.textContent = passed ? 'Passed' : 'Failed';
       outcome.dataset.state = passed ? 'passed' : 'failed';

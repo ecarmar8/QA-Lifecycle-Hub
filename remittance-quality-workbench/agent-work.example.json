@@ -2,18 +2,46 @@
   "story": "PAY-101",
   "source": "Worked example",
   "risks": [
-    {"reference":"AC2","text":"High impact: retrying after a timeout could send a customer’s money twice."},
-    {"reference":"AC3","text":"Reusing a request reference with a changed amount could overwrite the original transfer."}
+    {
+      "reference": "AC2",
+      "text": "High impact: retrying after a timeout could send a customer’s money twice."
+    },
+    {
+      "reference": "AC3",
+      "text": "Reusing a request reference with a changed amount could overwrite the original transfer."
+    }
   ],
   "dependencies": [
-    {"reference":"AC1","text":"Confirmed in the demo: the transfer form needs the remittance API to return a transfer ID."},
-    {"reference":"AC2","text":"Open question for production: how long must the payment service remember a request reference?"}
+    {
+      "reference": "AC1",
+      "text": "Confirmed in the demo: the transfer form needs the remittance API to return a transfer ID."
+    },
+    {
+      "reference": "AC2",
+      "text": "Open question for production: how long must the payment service remember a request reference?"
+    }
   ],
   "strategy": [
-    {"reference":"AC2","text":"Check duplicate prevention at the API level on every pull request. Use two simultaneous requests and compare their transfer IDs."},
-    {"reference":"AC1","text":"Use a browser check to confirm the customer can see the accepted transfer ID."}
+    {
+      "reference": "AC2",
+      "text": "Check duplicate prevention at the API level on every pull request. Use two simultaneous requests and compare their transfer IDs."
+    },
+    {
+      "reference": "AC1",
+      "text": "Use a browser check to confirm the customer can see the accepted transfer ID."
+    }
   ],
   "cases": [
-    {"reference":"AC2","name":"Retry without sending money twice","given":"A customer has one transfer to send.","when":"Two identical requests arrive together.","then":"The service creates one transfer and returns the same ID for both requests."}
+    {
+      "reference": "AC2",
+      "name": "Retry without sending money twice",
+      "given": "A customer has one transfer to send.",
+      "when": "Two identical requests arrive together.",
+      "then": "The service creates one transfer and returns the same ID for both requests.",
+      "caseIds": [
+        "PAY-101-AC2-API"
+      ],
+      "risk": "Concurrent requests could create two transfers and debit the customer twice."
+    }
   ]
 }

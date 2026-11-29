@@ -151,3 +151,11 @@ After the Playwright run, open the approved release records and the latest test 
 > Use skill 34 to prepare KPI evidence for this release.
 
 Review the generated `quality-impact-data.json` before using it for reporting. Reload **Quality impact report** to see the calculated KPIs, charts, formulas, and evidence gaps. The escape rate stays unavailable until production evidence has been reviewed for the stated window. Run `npm run report:impact` to export the HTML report.
+
+### Trace a risk to the exact case
+
+Open `scenario-catalog.json` to see the 13 implemented case IDs, layers, and Given–When–Then expectations. Playwright uses these IDs in titles and reports, and the manual selector uses the same catalog. For example, `PAY-101-AC2-API` checks concurrent API requests and `PAY-101-AC2-BROWSER` checks what the customer sees. Browser reproduction is guided and remains separate evidence from an automated run.
+
+Ask the agent to describe the failure mode and impact for each designed case. It can propose a mapping with `caseIds` when the exact layer, inputs and assertions match. An unmapped proposal is a coverage gap. On the results page, cases outside the latest run appear as pending. To focus on one case, run `npx playwright test -g PAY-101-AC3-API`.
+
+For management KPIs, supply reviewed release records and cite the exact case ID and execution where they support each record. A browser simulation demonstrates browser behavior under the simulated condition. Unverified production behavior remains a gap. The impact report shows optional linked case IDs next to the source evidence and keeps the escape rate unavailable when production evidence is incomplete.

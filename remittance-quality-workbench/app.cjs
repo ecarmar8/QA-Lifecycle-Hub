@@ -1,3 +1,4 @@
+const catalog = require('./scenario-catalog.json');
 const { renderQualityImpact } = require('./quality-impact.cjs');
 const { readFile } = require('node:fs/promises');
 const { join } = require('node:path');
@@ -46,6 +47,7 @@ const html = `<!doctype html>
   .badge[data-state=pending] { background: #fff1b8; color: #644500; }
   #scenario-lab pre { background: #eef4f8; padding: 14px; border-radius: 8px; overflow: auto; max-height: 340px; }
   #scenario-lab select { font: inherit; max-width: 100%; padding: 8px; margin: 0 8px 12px 0; }
+  [hidden] { display: none !important; }
   .suite details { border-top: 1px solid #d3dfe9; padding: 12px 0; }
   .suite li { margin-bottom: 8px; }
   .suite summary { cursor: pointer; font-weight: 650; }
@@ -75,18 +77,17 @@ const html = `<!doctype html>
     <div id="agent-results"></div>
   </section>
   <section class="suite" id="scenario-lab" aria-labelledby="lab-heading">
-    <header><h2 id="lab-heading">Manual API verification</h2><a href="/quality-impact">Quality impact report</a></header>
-    <p>Simulates an API-client test, similar to Postman or ReadyAPI. Requests go to the local synthetic API. The transcript shows HTTP status and response data.</p>
+    <header><h2 id="lab-heading">Manual scenario verification</h2><a href="/quality-impact">Quality impact report</a></header>
+    <p>Select the exact test case. API cases show the request and response transcript. Browser cases open the controls for guided verification.</p>
     <label for="manual-scenario">Scenario</label>
     <select id="manual-scenario"></select>
     <button id="run-manual-scenario" type="button">Run selected scenario</button>
     <span id="manual-outcome" class="badge" aria-live="polite"></span>
     <dl><dt>Given</dt><dd id="lab-given"></dd><dt>When</dt><dd id="lab-when"></dd><dt>Then</dt><dd id="lab-then"></dd></dl>
     <pre id="manual-transcript" aria-label="API request and response transcript"></pre>
-  </section>
-  <div class="grid">
+  <div class="grid" id="browser-scenario-controls" hidden>
     <section aria-labelledby="form-heading">
-      <h2 id="form-heading">Manual verification</h2>
+      <h2 id="form-heading">Browser scenario controls</h2>
       <form novalidate>
         <label for="amount">Amount in USD</label>
         <input id="amount" name="amount" type="text" inputmode="decimal" required value="250.00" aria-describedby="amount-error">
@@ -108,6 +109,7 @@ const html = `<!doctype html>
       </dl>
     </section>
   </div>
+  </section>
 </main>
 <script>
 const form = document.querySelector('form');
@@ -120,6 +122,10 @@ const observed = document.getElementById('observed');
 const buttons = Array.from(form.querySelectorAll('button'));
 
 async function send(amount, key) {
+  if (form.dataset.simulateUnavailable === 'true') {
+    delete form.dataset.simulateUnavailable;
+    return { code: 503, body: { error: 'Simulated browser response. No API request was sent.' } };
+  }
   const response = await fetch('/api/transfers', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
@@ -163,6 +169,12 @@ form.addEventListener('submit', async event => {
       'HTTP ' + code + ' · ' + (body.id || body.error || 'No transfer ID')
     ).join(' | ');
     const first = results[0];
+    if (!retry && first.code === 201 && first.body.id) {
+      const stored = await fetch('/api/transfers/' + encodeURIComponent(first.body.id));
+      const record = await stored.json();
+      observed.textContent += ' | Lookup HTTP ' + stored.status + ' · ' +
+        record.id + ' · ' + (record.amount / 100).toFixed(2) + ' ' + record.currency + ' · ' + record.status;
+    }
     const pass = retry
       ? results.map(result => result.code).sort().join(',') === '200,201' &&
         Boolean(first.body.id) && first.body.id === results[1].body.id
@@ -181,6 +193,7 @@ form.addEventListener('submit', async event => {
     buttons.forEach(button => { button.disabled = false; });
   }
 });
+const scenarioCatalog = ${JSON.stringify(catalog)};
 const agentSummary = document.getElementById('agent-summary');
 const agentResults = document.getElementById('agent-results');
 const sections = [
@@ -206,6 +219,19 @@ function showAgentWork(report) {
         const title = document.createElement('strong');
         title.textContent = row.reference + ' · ' + row.name;
         item.append(title);
+        const mapped = Array.isArray(row.caseIds) ? [...new Set(row.caseIds)].filter(id =>
+          scenarioCatalog.some(entry => entry.id === id && entry.reference === row.reference)
+        ) : [];
+        if (isText(row.risk)) {
+          const risk = document.createElement('p');
+          risk.textContent = 'Risk addressed · ' + row.risk;
+          item.append(risk);
+        }
+        const trace = document.createElement('p');
+        trace.textContent = mapped.length
+          ? 'Proposed mapping · ' + mapped.join(', ') + ' · Review the steps before accepting coverage.'
+          : 'Coverage gap · No implemented case ID has been linked.';
+        item.append(trace);
         const steps = document.createElement('dl');
         for (const word of ['Given', 'When', 'Then']) {
           const term = document.createElement('dt');
@@ -248,21 +274,19 @@ async function refreshResults() {
   refreshStatus.textContent = 'Checking for new results…';
   try {
     const response = await fetch('/api/test-results', { cache: 'no-store' });
-    if (response.status === 404) {
-      suiteSummary.textContent = 'Pending · Run npm test and select Refresh results.';
-      suiteScenarios.replaceChildren();
-      refreshStatus.textContent = 'Checked just now.';
-      return;
-    }
-    if (!response.ok) throw new Error('Results unavailable');
-    const run = await response.json();
+    if (response.status !== 404 && !response.ok) throw new Error('Results unavailable');
+    const run = response.ok ? await response.json() : { scenarios: [] };
+    const results = new Map(run.scenarios.filter(entry => entry.id).map(entry => [entry.id, entry]));
+    const visible = scenarioCatalog.map(entry => ({
+      ...entry, ...(results.get(entry.id) || { status: 'not run', actual: 'No result for this case in the latest run.' }),
+    }));
     const outcome = value => value === 'passed' ? 'passed'
       : ['failed', 'timedOut'].includes(value) ? 'failed' : 'pending';
     const counts = { passed: 0, failed: 0, pending: 0 };
-    run.scenarios.forEach(scenario => { counts[outcome(scenario.status)]++; });
+    visible.forEach(scenario => { counts[outcome(scenario.status)]++; });
     suiteSummary.textContent = counts.passed + ' passed · ' + counts.failed + ' failed · ' + counts.pending +
-      ' pending · ' + (run.completedAt ? 'Finished ' + new Date(run.completedAt).toLocaleString('en-US') : 'Run in progress');
-    suiteScenarios.replaceChildren(...run.scenarios.map(scenario => {
+      ' pending · ' + (run.completedAt ? 'Finished ' + new Date(run.completedAt).toLocaleString('en-US') : run.status === 'running' ? 'Run in progress' : 'No current results');
+    suiteScenarios.replaceChildren(...visible.map(scenario => {
       const details = document.createElement('details');
       const summary = document.createElement('summary');
       const badge = document.createElement('span');
@@ -270,8 +294,8 @@ async function refreshResults() {
       const state = outcome(scenario.status);
       badge.dataset.state = state;
       badge.textContent = state[0].toUpperCase() + state.slice(1);
-      summary.append(badge, [scenario.story, scenario.reference, scenario.name].filter(Boolean).join(' · '));
-      details.open = scenario.status !== 'passed';
+      summary.append(badge, [scenario.id, scenario.layer, scenario.name].filter(Boolean).join(' · '));
+      details.open = state === 'failed';
       const steps = document.createElement('dl');
       for (const [label, value] of [['Given', scenario.given], ['When', scenario.when], ['Then', scenario.then], ['Actual result', scenario.actual]]) {
         const term = document.createElement('dt');
@@ -285,7 +309,7 @@ async function refreshResults() {
         const reproduce = document.createElement('button');
         reproduce.type = 'button';
         reproduce.className = 'secondary';
-        reproduce.dataset.reproduce = scenario.manualScenario || scenario.reference;
+        reproduce.dataset.reproduce = scenario.id;
         reproduce.textContent = 'Reproduce this scenario';
         details.append(reproduce);
       }

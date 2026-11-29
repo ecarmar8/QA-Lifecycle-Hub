@@ -1,0 +1,145 @@
+[
+  {
+    "id": "PAY-101-AC1-BROWSER",
+    "story": "PAY-101",
+    "reference": "AC1",
+    "layer": "Browser",
+    "manualScenario": "AC1",
+    "name": "Accepted transfer is displayed and stored",
+    "given": "A customer enters a valid amount of $250.00 USD.",
+    "when": "The customer submits the remittance.",
+    "then": "The screen shows the same transfer ID as the saved record, and the record shows $250.00 USD as accepted."
+  },
+  {
+    "id": "PAY-101-AC2-API",
+    "story": "PAY-101",
+    "reference": "AC2",
+    "layer": "API",
+    "manualScenario": "AC2",
+    "name": "Concurrent retry creates one transfer",
+    "given": "A customer has one transfer to send and both requests share the same reference.",
+    "when": "The two identical requests arrive at the same time.",
+    "then": "Only one transfer is created, and both responses refer to that same transfer."
+  },
+  {
+    "id": "PAY-101-AC3-API",
+    "story": "PAY-101",
+    "reference": "AC3",
+    "layer": "API",
+    "manualScenario": "AC3",
+    "name": "A conflicting amount leaves the original unchanged",
+    "given": "A transfer for $250.00 USD has already been accepted.",
+    "when": "The customer tries to reuse that request reference for $500.00 USD.",
+    "then": "The changed request is rejected and the original amount remains $250.00 USD."
+  },
+  {
+    "id": "PAY-101-AC4-ZERO",
+    "story": "PAY-101",
+    "reference": "AC4",
+    "layer": "API",
+    "manualScenario": "AC4:0",
+    "name": "Reject invalid amount: 0",
+    "given": "The request contains 0 USD.",
+    "when": "The customer submits the request.",
+    "then": "The request is rejected because a transfer requires a positive whole number of cents."
+  },
+  {
+    "id": "PAY-101-AC4-NEGATIVE",
+    "story": "PAY-101",
+    "reference": "AC4",
+    "layer": "API",
+    "manualScenario": "AC4:-1",
+    "name": "Reject invalid amount: -1",
+    "given": "The request contains -1 USD.",
+    "when": "The customer submits the request.",
+    "then": "The request is rejected because a transfer requires a positive whole number of cents."
+  },
+  {
+    "id": "PAY-101-AC4-FRACTIONAL_CENT",
+    "story": "PAY-101",
+    "reference": "AC4",
+    "layer": "API",
+    "manualScenario": "AC4:1.5",
+    "name": "Reject invalid amount: 1.5",
+    "given": "The request amount is 1.5 cents, outside the integer-cent API contract.",
+    "when": "The customer submits the request.",
+    "then": "The request is rejected because a transfer requires a positive whole number of cents."
+  },
+  {
+    "id": "PAY-101-AC4-TEXT",
+    "story": "PAY-101",
+    "reference": "AC4",
+    "layer": "API",
+    "manualScenario": "AC4:\"25000\"",
+    "name": "Reject invalid amount: \"25000\"",
+    "given": "The request contains 25,000 supplied as text.",
+    "when": "The customer submits the request.",
+    "then": "The request is rejected because a transfer requires a positive whole number of cents."
+  },
+  {
+    "id": "PAY-101-AC4-NULL",
+    "story": "PAY-101",
+    "reference": "AC4",
+    "layer": "API",
+    "manualScenario": "AC4:null",
+    "name": "Reject invalid amount: null",
+    "given": "The request contains no amount.",
+    "when": "The customer submits the request.",
+    "then": "The request is rejected because a transfer requires a positive whole number of cents."
+  },
+  {
+    "id": "PAY-101-AC2-BROWSER",
+    "story": "PAY-101",
+    "reference": "AC2",
+    "layer": "Browser",
+    "manualScenario": "AC2-browser",
+    "name": "Browser reports one transfer for both retry responses",
+    "given": "A customer opens the remittance demo.",
+    "when": "The customer selects Run concurrent retry.",
+    "then": "The screen reports a pass and displays the same transfer ID for both responses."
+  },
+  {
+    "id": "PAY-102-AC5-API",
+    "story": "PAY-102",
+    "reference": "AC5",
+    "layer": "API",
+    "manualScenario": "AC5",
+    "name": "Concurrent payment references remain isolated",
+    "given": "Two payments share an amount but use different references.",
+    "when": "Each payment is submitted twice at the same time.",
+    "then": "Each payment has exactly one transfer ID and its own stored record."
+  },
+  {
+    "id": "PAY-102-AC6-API",
+    "story": "PAY-102",
+    "reference": "AC6",
+    "layer": "API",
+    "manualScenario": "AC6",
+    "name": "An invalid amount can be corrected using the same reference",
+    "given": "An invalid payment uses a new reference.",
+    "when": "The customer corrects the amount and retries with the same reference.",
+    "then": "The corrected payment is accepted once and the replay returns that payment."
+  },
+  {
+    "id": "PAY-103-AC7-BROWSER",
+    "story": "PAY-103",
+    "reference": "AC7",
+    "layer": "Browser",
+    "manualScenario": "AC7",
+    "name": "Browser recovers from an isolated HTTP 503",
+    "given": "The first browser request receives an isolated simulated HTTP 503.",
+    "when": "The customer retries once the service is available.",
+    "then": "The form recovers and the saved amount matches the submitted USD amount."
+  },
+  {
+    "id": "PAY-104-AC8-BROWSER",
+    "story": "PAY-104",
+    "reference": "AC8",
+    "layer": "Browser",
+    "manualScenario": "AC8",
+    "name": "Browser blocks excess USD precision",
+    "given": "The customer enters an amount with three decimal places.",
+    "when": "The customer sees the English validation and corrects the amount.",
+    "then": "Only the corrected amount is sent and accepted."
+  }
+]
