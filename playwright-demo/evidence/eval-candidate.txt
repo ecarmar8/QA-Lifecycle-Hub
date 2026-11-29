@@ -1,0 +1,5 @@
+prompt-v2 | synthetic fixture
+retry: FAIL | label=True | evidence rule=False
+conflict: PASS | label=True | evidence rule=True
+fx: FAIL | label=False | evidence rule=False
+Label accuracy: 2/3 | Hit@2: 1/2

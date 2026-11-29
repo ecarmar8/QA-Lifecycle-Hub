@@ -1,0 +1,22 @@
+<testsuites id="" name="" tests="9" failures="0" skipped="0" errors="0" time="2.738205">
+<testsuite name="transfers.spec.ts" timestamp="2026-11-28T22:21:01.804Z" hostname="" tests="9" failures="0" skipped="0" time="1.167" errors="0">
+<testcase name="PAY-101 AC1 | UI submission is reflected in the API record" classname="transfers.spec.ts" time="0.457">
+</testcase>
+<testcase name="PAY-101 AC2 | concurrent duplicate requests return one transfer ID" classname="transfers.spec.ts" time="0.025">
+</testcase>
+<testcase name="PAY-101 AC3 | same key with a different amount returns a conflict" classname="transfers.spec.ts" time="0.033">
+</testcase>
+<testcase name="PAY-101 AC4 | rejects invalid amount 0" classname="transfers.spec.ts" time="0.015">
+</testcase>
+<testcase name="PAY-101 AC4 | rejects invalid amount -1" classname="transfers.spec.ts" time="0.02">
+</testcase>
+<testcase name="PAY-101 AC4 | rejects invalid amount 1.5" classname="transfers.spec.ts" time="0.008">
+</testcase>
+<testcase name="PAY-101 AC4 | rejects invalid amount &quot;25000&quot;" classname="transfers.spec.ts" time="0.008">
+</testcase>
+<testcase name="PAY-101 AC4 | rejects invalid amount null" classname="transfers.spec.ts" time="0.009">
+</testcase>
+<testcase name="PAY-101 | browser explains the concurrent retry result" classname="transfers.spec.ts" time="0.592">
+</testcase>
+</testsuite>
+</testsuites>

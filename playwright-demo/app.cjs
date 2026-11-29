@@ -1,0 +1,311 @@
+const { readFile } = require('node:fs/promises');
+const { join } = require('node:path');
+const { createServer } = require('node:http');
+
+const transfers = new Map();
+const idempotency = new Map();
+const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remittance QA Demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #edf3f8; color: #162839; font: 16px/1.55 system-ui, sans-serif; }
+  header { background: #13293d; color: white; }
+  .wrap { max-width: 1040px; margin: auto; padding: 20px clamp(18px, 4vw, 40px); }
+  header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+  header span { color: #c1d3e3; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 24px 0 8px; letter-spacing: -.04em; }
+  h2 { margin: 0 0 12px; font-size: 1.25rem; }
+  p { margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; margin-top: 24px; }
+  section { background: white; border: 1px solid #d3dfe9; border-radius: 16px; padding: clamp(16px, 3vw, 26px); box-shadow: 0 8px 24px #13293d0b; }
+  label { display: block; font-weight: 650; margin-bottom: 6px; }
+  input, button { font: inherit; border-radius: 8px; padding: 10px 12px; }
+  input { width: 100%; border: 1px solid #839bad; color: inherit; margin-bottom: 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  button { cursor: pointer; border: 1px solid #0c5265; color: white; background: #0c5265; font-weight: 650; }
+  button.secondary { color: #0c5265; background: white; }
+  button:disabled { opacity: .65; cursor: wait; }
+  :focus-visible { outline: 3px solid #2774ab; outline-offset: 3px; }
+  .status { margin: 16px 0 0; font-weight: 650; }
+  .status[data-state=pass] { color: #166044; }
+  .status[data-state=fail] { color: #a52839; }
+  dl { margin: 0; }
+  dt { font-weight: 750; color: #0c5265; }
+  dd { margin: 2px 0 14px; overflow-wrap: anywhere; }
+  dd:last-child { margin-bottom: 0; }
+  .suite { margin-top: 18px; }
+  .suite header { background: transparent; color: inherit; display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .suite details { border-top: 1px solid #d3dfe9; padding: 12px 0; }
+  .suite li { margin-bottom: 8px; }
+  .suite summary { cursor: pointer; font-weight: 650; }
+  .suite details dl { padding: 12px 0 0 18px; }
+  @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><strong>Agentic QA Hub</strong><span>Synthetic transfers · COP</span></div></header>
+<main class="wrap">
+  <h1>Send a remittance</h1>
+  <p>Submit a test transfer or run two concurrent requests to see how duplicate prevention works.</p>
+  <div class="grid">
+    <section aria-labelledby="form-heading">
+      <h2 id="form-heading">Transfer details</h2>
+      <form>
+        <label for="amount">Amount in COP</label>
+        <input id="amount" name="amount" type="number" min="1" max="9007199254740991" step="1" required value="25000">
+        <div class="actions">
+          <button type="submit">Send remittance</button>
+          <button type="submit" value="retry" class="secondary">Run concurrent retry</button>
+        </div>
+      </form>
+      <p role="status" class="status"></p>
+    </section>
+    <section aria-labelledby="scenario-heading">
+      <h2 id="scenario-heading">Scenario · Send a test remittance</h2>
+      <dl>
+        <dt>Given</dt><dd id="given">A positive whole amount in COP.</dd>
+        <dt>When</dt><dd id="when">You send a test remittance with a new request key.</dd>
+        <dt>Then</dt><dd id="expected">The API returns HTTP 201 and displays the transfer ID.</dd>
+        <dt>Actual result</dt><dd id="observed">Waiting for a test run.</dd>
+      </dl>
+    </section>
+  </div>
+  <section class="suite" aria-labelledby="agent-heading">
+    <header><h2 id="agent-heading">Agent work</h2></header>
+    <label for="agent-file">Load a QA agent report</label>
+    <input id="agent-file" type="file" accept=".json,application/json">
+    <p id="agent-summary" aria-live="polite">Choose the JSON report produced by your agent.</p>
+    <div id="agent-results"></div>
+  </section>
+  <section class="suite" aria-labelledby="suite-heading">
+    <header>
+      <h2 id="suite-heading">Automated test results</h2>
+      <button id="refresh-results" class="secondary" type="button">Refresh results</button>
+    </header>
+    <p id="suite-summary" aria-live="polite">Loading the latest Playwright run…</p>
+    <div id="suite-scenarios"></div>
+  </section>
+</main>
+<script>
+const form = document.querySelector('form');
+const status = document.querySelector('[role=status]');
+const heading = document.getElementById('scenario-heading');
+const given = document.getElementById('given');
+const when = document.getElementById('when');
+const expected = document.getElementById('expected');
+const observed = document.getElementById('observed');
+const buttons = Array.from(form.querySelectorAll('button'));
+
+async function send(amount, key) {
+  const response = await fetch('/api/transfers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+    body: JSON.stringify({ amount }),
+  });
+  return { code: response.status, body: await response.json() };
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const amount = form.elements.amount.valueAsNumber;
+  const retry = event.submitter?.value === 'retry';
+  const key = crypto.randomUUID();
+  heading.textContent = retry ? 'Scenario · Prevent duplicate remittances' : 'Scenario · Send a test remittance';
+  given.textContent = 'A test transfer for ' + amount.toLocaleString('en-US') + ' COP and a new request key.';
+  when.textContent = retry ? 'Two requests are sent at the same time with the same key and amount.' : 'One request is sent to create the transfer.';
+  expected.textContent = retry ? 'One request returns HTTP 201 and the other returns HTTP 200 with the same transfer ID.' : 'The API returns HTTP 201 and displays the new transfer ID.';
+  status.textContent = 'Running scenario…';
+  status.removeAttribute('data-state');
+  observed.textContent = 'Waiting for API responses.';
+  buttons.forEach(button => { button.disabled = true; });
+  try {
+    const requests = [send(amount, key)];
+    if (retry) requests.push(send(amount, key));
+    const results = await Promise.all(requests);
+    observed.textContent = results.map(({ code, body }) =>
+      'HTTP ' + code + ' · ' + (body.id || body.error || 'No transfer ID')
+    ).join(' | ');
+    const first = results[0];
+    const pass = retry
+      ? results.map(result => result.code).sort().join(',') === '200,201' &&
+        Boolean(first.body.id) && first.body.id === results[1].body.id
+      : first.code === 201 && Boolean(first.body.id);
+    status.dataset.state = pass ? 'pass' : 'fail';
+    if (retry) {
+      status.textContent = pass ? 'Passed: both responses reference one transfer.' : 'Failed: expected one creation and one replay of the same transfer.';
+    } else {
+      status.textContent = pass ? 'Transfer ' + first.body.id + ' accepted' : 'Failed: the transfer was not accepted.';
+    }
+  } catch {
+    status.dataset.state = 'fail';
+    status.textContent = 'Unable to complete the scenario.';
+    observed.textContent = 'The browser could not read a response. Check whether the demo server is running.';
+  } finally {
+    buttons.forEach(button => { button.disabled = false; });
+  }
+});
+const agentSummary = document.getElementById('agent-summary');
+const agentResults = document.getElementById('agent-results');
+const sections = [
+  ['risks', 'Business risks'], ['dependencies', 'Dependencies'],
+  ['strategy', 'Strategy recommendations'], ['cases', 'Designed test cases'],
+];
+
+function showAgentWork(report) {
+  const isText = value => typeof value === 'string' && value.trim().length > 0;
+  if (!report || !isText(report.story) || !isText(report.source)) throw new Error('Missing story or source.');
+  const groups = sections.map(([key, label]) => {
+    if (!Array.isArray(report[key])) throw new Error('Missing section: ' + label + '.');
+    const detail = document.createElement('details');
+    const heading = document.createElement('summary');
+    heading.textContent = label + ' · ' + report[key].length;
+    detail.append(heading);
+    const list = document.createElement('ul');
+    for (const row of report[key]) {
+      const fields = key === 'cases' ? ['reference', 'name', 'given', 'when', 'then'] : ['reference', 'text'];
+      if (!row || !fields.every(field => isText(row[field]))) throw new Error('Incomplete entry in ' + label + '.');
+      const item = document.createElement('li');
+      if (key === 'cases') {
+        const title = document.createElement('strong');
+        title.textContent = row.reference + ' · ' + row.name;
+        item.append(title);
+        const steps = document.createElement('dl');
+        for (const word of ['Given', 'When', 'Then']) {
+          const term = document.createElement('dt');
+          term.textContent = word;
+          const description = document.createElement('dd');
+          description.textContent = row[word.toLowerCase()];
+          steps.append(term, description);
+        }
+        item.append(steps);
+      } else {
+        item.textContent = row.reference + ' · ' + row.text;
+      }
+      list.append(item);
+    }
+    detail.append(list);
+    return detail;
+  });
+  agentSummary.textContent = report.story + ' · ' + report.source + ' · ' + report.cases.length + ' designed cases · Draft for review';
+  agentResults.replaceChildren(...groups);
+}
+
+document.getElementById('agent-file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    showAgentWork(JSON.parse(await file.text()));
+  } catch (error) {
+    agentSummary.textContent = 'Unable to load the report. ' + error.message;
+    agentResults.replaceChildren();
+  }
+});
+
+const suiteSummary = document.getElementById('suite-summary');
+const suiteScenarios = document.getElementById('suite-scenarios');
+const labels = { passed: 'Passed', failed: 'Failed', skipped: 'Skipped', timedOut: 'Timed out', interrupted: 'Interrupted' };
+
+async function refreshResults() {
+  try {
+    const response = await fetch('/api/test-results', { cache: 'no-store' });
+    if (response.status === 404) {
+      suiteSummary.textContent = 'No automated results yet. Run npm test and reopen this page.';
+      suiteScenarios.replaceChildren();
+      return;
+    }
+    if (!response.ok) throw new Error('Results unavailable');
+    const run = await response.json();
+    const total = run.scenarios.length;
+    const passes = run.scenarios.filter(scenario => scenario.status === 'passed').length;
+    suiteSummary.textContent = passes + ' of ' + total + ' checks passed in the latest run · ' +
+      new Date(run.completedAt).toLocaleString('en-US');
+    suiteScenarios.replaceChildren(...run.scenarios.map(scenario => {
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = (labels[scenario.status] || 'Not run') + ' · ' + (scenario.reference ? scenario.reference + ' · ' : '') + scenario.name;
+      details.open = scenario.status !== 'passed';
+      const steps = document.createElement('dl');
+      for (const [label, value] of [['Given', scenario.given], ['When', scenario.when], ['Then', scenario.then], ['Actual result', scenario.actual]]) {
+        const term = document.createElement('dt');
+        term.textContent = label;
+        const description = document.createElement('dd');
+        description.textContent = value;
+        steps.append(term, description);
+      }
+      details.append(summary, steps);
+      return details;
+    }));
+  } catch {
+    suiteSummary.textContent = 'The latest automated results could not be loaded.';
+    suiteScenarios.replaceChildren();
+  }
+}
+
+document.getElementById('refresh-results').addEventListener('click', refreshResults);
+refreshResults();
+</script>
+</body>
+</html>`;
+
+function json(response, status, body) {
+  response.writeHead(status, { 'Content-Type': 'application/json' });
+  response.end(JSON.stringify(body));
+}
+
+createServer(async (request, response) => {
+  if (request.method === 'GET' && request.url === '/') {
+    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return response.end(html);
+  }
+
+  if (request.method === 'GET' && request.url === '/api/test-results') {
+    try {
+      const report = await readFile(join(__dirname, 'results', 'gherkin.json'), 'utf8');
+      return json(response, 200, JSON.parse(report));
+    } catch (error) {
+      return error.code === 'ENOENT'
+        ? json(response, 404, { error: 'No automated results yet' })
+        : json(response, 500, { error: 'Unable to read automated results' });
+    }
+  }
+
+  if (request.method === 'GET' && request.url.startsWith('/api/transfers/')) {
+    const transfer = transfers.get(request.url.split('/').at(-1));
+    return transfer ? json(response, 200, transfer) : json(response, 404, { error: 'Unknown transfer' });
+  }
+
+  if (request.method !== 'POST' || request.url !== '/api/transfers') {
+    return json(response, 404, { error: 'Unknown endpoint' });
+  }
+
+  let payload;
+  try {
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    payload = JSON.parse(Buffer.concat(chunks).toString());
+  } catch {
+    return json(response, 400, { error: 'Invalid JSON' });
+  }
+
+  const key = request.headers['idempotency-key'];
+  const amount = payload?.amount;
+  if (!key || !Number.isSafeInteger(amount) || amount <= 0) {
+    return json(response, 400, { error: 'Supply a positive integer amount and idempotency key' });
+  }
+
+  const existing = idempotency.get(key);
+  if (existing && process.env.DEMO_BUG !== '1') {
+    return existing.amount === amount
+      ? json(response, 200, existing)
+      : json(response, 409, { error: 'Idempotency key already used for a different amount' });
+  }
+
+  const transfer = { id: 'TR-' + (transfers.size + 1), amount, currency: 'COP', status: 'ACCEPTED' };
+  idempotency.set(key, transfer);
+  transfers.set(transfer.id, transfer);
+  return json(response, 201, transfer);
+}).listen(4173, '127.0.0.1');

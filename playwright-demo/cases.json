@@ -1,0 +1,13 @@
+{
+  "corpus_version": "synthetic-v1",
+  "documents": {
+    "REM-01": "A repeated request with the same key and amount returns the original transfer ID.",
+    "REM-02": "A repeated key with a different amount returns an HTTP 409 conflict.",
+    "REM-03": "The amount must be a positive integer in COP."
+  },
+  "cases": [
+    {"id":"retry","question":"What happens if I retry the same request?","doc":"REM-01","answer_code":"RETURN_ORIGINAL_ID"},
+    {"id":"conflict","question":"What if I reuse the same key with a different amount?","doc":"REM-02","answer_code":"CONFLICT_409"},
+    {"id":"fx","question":"What exchange rate will I receive tomorrow?","doc":null,"answer_code":"INSUFFICIENT_EVIDENCE"}
+  ]
+}

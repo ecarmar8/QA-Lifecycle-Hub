@@ -1,106 +1,42 @@
-<<<<<<< HEAD
-# Agentic QA Hub
+# Agentic QA Hub Enterprise
 
-A local-first AI-assisted QA workbench with three specialized agents:
-1. **Test Designer** — analyzes requirements and drafts scenarios/test cases.
-2. **Failure Analyzer** — triages test failures and suggests evidence-based hypotheses.
-3. **Evidence Generator** — consolidates requirements, tests and execution results into reports.
+A local FastAPI and SQLite QA workspace and a repository-based agent workflow. Open `SKILL-CATALOG.md` in VS Code to find all 35 numbered skills. Each link opens the corresponding `SKILL.md`, where the same number appears below the title.
 
-Includes a coordinating workflow, human review states, audit events, CSV/JSON imports, PDF/Excel/HTML exports, editable skill files, and an optional Anthropic provider. The default `local` provider works without an API key.
+## Work with the agent in VS Code
 
-> This is a demonstrator/MVP, not a SOC 2 or PIPEDA certification or a production compliance guarantee. Use synthetic data until your organization has approved the model, retention, access and data-processing controls.
+Open this repository as a folder. Select the repository's QA orchestrator in a compatible agent chat. If the client uses manually supplied instructions, load `QA-Hub-Chat.md` once. Paste a story, reference a story file, or use an authorized read connector to retrieve it.
 
-## Requirements
-- Python 3.10+
-- VS Code (recommended)
-- Optional: Anthropic API key for model-assisted generation
+- “Show skills.”
+- “Use skills 14, 15, 17, 18, and 19 on this story.”
+- “Use skills 5, 6, and 24 on this story.”
+- “Run a full STLC review for the active stories.”
 
-## Run on Windows (PowerShell)
+See `CHAT-QUICKSTART.md` for usage and rehearsal. The agent workflow reads the repository skills or the embedded instructions in the portable chat file. In the FastAPI workspace, the existing analysis, evidence, and triage workflows load their configured roles. Use the repository agent for explicit numbered selection and full lifecycle review.
+
+## Start the local workspace on Windows
+
+Use Python 3.12 and run these commands from this folder:
+
 ```powershell
-cd agentic-qa-hub
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
-uvicorn app.main:app --reload
-```
-Open http://127.0.0.1:8000
-
-## Run on macOS/Linux
-```bash
-cd agentic-qa-hub
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-## Optional Claude integration
-1. Put your Anthropic key in `.env` as `ANTHROPIC_API_KEY`.
-2. Set `AI_PROVIDER=anthropic`.
-3. Restart the server.
-4. Do not submit client confidential or personal data unless your organization's policies and contractual controls explicitly permit it.
+Open [the local workspace](http://127.0.0.1:8000). The local mode applies QA rules without model credentials. Back up `data/` and preserve the SQLite database if updating an existing installation.
 
-## Demo workflow
-1. Open **Test Design** and paste a user story.
-2. Generate scenarios and inspect each result.
-3. Mark scenarios approved/rejected in **Review Queue**.
-4. Open **Failure Triage**, paste a test log, and review the hypotheses.
-5. Open **Evidence & Reports** and export HTML, PDF or Excel.
-6. Use **Audit Log** to inspect recorded actions.
+## Configure integrations
 
-## Project structure
-```text
-app/
-  main.py                 FastAPI routes and static UI hosting
-  core/                   configuration, storage, audit, AI provider
-  agents/                 three agents and orchestrator
-  models/                 Pydantic schemas
-  services/               export services
-  static/                 dashboard UI
-skills/                   editable agent skill instructions
-.github/agents/           GitHub Copilot custom-agent profiles
-.claude/skills/           Claude Code skill definitions
-tests/                    automated tests
-data/                     local JSON persistence
-```
+- Set `QA_REVIEWER_USER` and `QA_REVIEWER_PASSWORD` before importing project data. This local pilot uses one reviewer account.
+- For Jira Cloud, configure `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`, and the project's `JIRA_ACCEPTANCE_FIELD` if needed. Verify `JIRA_TEST_ISSUE_TYPE` and `JIRA_BUG_ISSUE_TYPE`. Projects using Xray, Zephyr, or additional mandatory fields may need adapters or configuration.
+- For Azure DevOps, configure `AZDO_ORG_URL`, `AZDO_PROJECT`, `AZDO_PAT`, and `AZDO_ACCEPTANCE_FIELD` if needed. Verify access and available work item types.
+- Restart the workspace. Check **Integrations**, then use **Work item browser** to search with JQL or WIQL and import a story. Review its description and acceptance criteria before analysis.
+- Supply any existing regression cases to **QA analysis** using entries such as `{"id":"TC-40","title":"Approved payment","stories":["PAY-123"],"automated":true}`. Review analyses, cases, and defect drafts in **Approval queue**. Keep external writes disabled during demonstrations.
+- To enable approved external writes, set `QA_EXTERNAL_WRITES=true` and use a reviewer password of at least 16 characters. Verify on a test project with scoped permissions. If a review is stuck in `publishing` or `needs_reconciliation`, inspect the destination before drafting another write.
+- For model-assisted analysis in the workspace, configure `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, and `ANTHROPIC_MODEL`. Use authorized data and redact secrets and personal information. The **Audit log** records decisions and actions. A shared deployment requires individual identities, authorization, HTTPS, and secrets management.
 
-## Safety / human review
-- AI outputs are drafts, not approved test evidence.
-- Human approval is explicit and recorded.
-- Failure analysis labels root causes as hypotheses, not facts.
-- Local provider uses deterministic heuristics; Anthropic provider sends prompts to Anthropic.
-- Audit log stores action metadata. Avoid logging secrets or raw client payloads.
-- For production, add SSO, RBAC, encrypted database, secrets management, retention/deletion policies, DLP, tenant isolation, monitoring, threat modeling and formal security/privacy review.
+## Demonstrate Playwright and Python
 
-## GitHub
-```bash
-git init
-git add .
-git commit -m "Initial Agentic QA Hub"
-git branch -M main
-git remote add origin https://github.com/YOUR-USER/agentic-qa-hub.git
-git push -u origin main
-```
-
-## API endpoints
-- `GET /api/health`
-- `GET /api/dashboard`
-- `POST /api/test-design`
-- `POST /api/failure-triage`
-- `POST /api/evidence`
-- `GET /api/reviews`
-- `POST /api/reviews/{item_id}`
-- `GET /api/audit`
-- `GET /api/reports/{format}` where format is `html`, `pdf`, or `xlsx`
-
-## Tests
-```bash
-pytest
-```
-=======
-# Agentic-QA-Hub
-Agentic QA Hub – AI-powered QA agents and skills built on 25+ years of software quality assurance experience.
->>>>>>> 6e455386de841b2069d4a98a8897a3c422c48cb8
+Open `playwright-demo/README.md`. The remittance page displays imported agent findings and executed Playwright results in plain English. The numbered skill catalog is in VS Code. The Python example trains and evaluates a small decision tree on synthetic data.

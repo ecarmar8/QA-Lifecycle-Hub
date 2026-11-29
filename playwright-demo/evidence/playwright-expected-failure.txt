@@ -1,0 +1,46 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:177) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:185) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/transfers.spec.ts:23:1 › PAY-101 AC2 | concurrent duplicate requests return one transfer ID (257ms)
+
+
+  1) tests/transfers.spec.ts:23:1 › PAY-101 AC2 | concurrent duplicate requests return one transfer ID › Then one response is HTTP 201, one is HTTP 200, and both show the same transfer 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   200,
+    +   201,
+        201,
+      ]
+
+      30 |   );
+      31 |   await test.step('Then one response is HTTP 201, one is HTTP 200, and both show the same transfer', async () => {
+    > 32 |     expect(responses.map(response => response.status()).sort()).toEqual([200, 201]);
+         |                                                                 ^
+      33 |     const [first, second] = await Promise.all(responses.map(response => response.json()));
+      34 |     expect(first.id).toMatch(/^TR-\d+$/);
+      35 |     expect(second).toEqual(first);
+        at /workspace/scratch/68715ae1b0ad/entrevista-qa/tests/transfers.spec.ts:32:65
+        at /workspace/scratch/68715ae1b0ad/entrevista-qa/tests/transfers.spec.ts:31:3
+
+    Error Context: test-results/transfers-PAY-101-AC2-conc-19590-ests-return-one-transfer-ID/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/transfers-PAY-101-AC2-conc-19590-ests-return-one-transfer-ID/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/transfers-PAY-101-AC2-conc-19590-ests-return-one-transfer-ID/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/transfers.spec.ts:23:1 › PAY-101 AC2 | concurrent duplicate requests return one transfer ID 

@@ -1,0 +1,1 @@
+Smoke passed: landing page available and synthetic transfer accepted.

@@ -1,0 +1,15 @@
+{
+  "name": "entrevista-qa",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report",
+    "start": "node app.cjs"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^22.20.7"
+  },
+  "private": true
+}

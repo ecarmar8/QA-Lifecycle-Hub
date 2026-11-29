@@ -1,85 +1,28 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agentic QA Hub</title><link rel="stylesheet" href="/static/styles.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body>
-<div class="shell">
-<aside class="sidebar">
-  <div class="brand"><div class="brand-mark">Q</div><div><b>Agentic QA Hub</b><small>AI quality workspace</small></div></div>
-  <div class="nav-label">WORKSPACE</div>
-  <button class="nav active" data-view="overview">▦ <span>Overview</span></button>
-  <button class="nav" data-view="design">✳ <span>AI Test Designer</span></button>
-  <button class="nav" data-view="triage">⌕ <span>Failure Analyzer</span></button>
-  <button class="nav" data-view="evidence">▤ <span>Evidence & Reports</span></button>
-  <button class="nav" data-view="reviews">✓ <span>Review Queue</span></button>
-  <button class="nav" data-view="audit">◷ <span>Audit Log</span></button>
-  <div class="sidebar-bottom"><span class="dot"></span> Local workspace <small>Human-in-the-loop enabled</small></div>
-</aside>
-<main class="main">
-<header class="topbar"><div><span class="crumb">Workspace</span><span class="slash">/</span><b id="pageTitle">Overview</b></div><div class="top-right"><span class="pill">● Demo environment</span><div class="avatar">QA</div></div></header>
-<section class="content">
-<div class="view active" id="overview">
-  <div class="page-heading"><div><p class="eyebrow">QUALITY INTELLIGENCE</p><h1>QA Command Center</h1><p class="muted">Orchestrate test design, failure triage and evidence generation.</p></div><button class="primary" onclick="showView('design')">＋ New test design</button></div>
-  <div class="metric-grid">
-    <div class="metric"><div class="metric-top"><span>Total agent runs</span><span class="metric-icon purple">✳</span></div><strong id="mRuns">0</strong><small>Across all QA agents</small></div>
-    <div class="metric"><div class="metric-top"><span>Pending reviews</span><span class="metric-icon amber">◷</span></div><strong id="mPending">0</strong><small>Awaiting human approval</small></div>
-    <div class="metric"><div class="metric-top"><span>Approved items</span><span class="metric-icon green">✓</span></div><strong id="mApproved">0</strong><small>Human-reviewed outputs</small></div>
-    <div class="metric"><div class="metric-top"><span>Failed executions</span><span class="metric-icon red">!</span></div><strong id="mFailed">0</strong><small>From submitted evidence data</small></div>
-  </div>
-  <div class="grid-two">
-    <div class="panel"><div class="panel-head"><div><h3>Agent activity</h3><p>Runs by specialized QA agent</p></div><span class="subtle-tag">Live workspace</span></div><canvas id="agentChart" height="190"></canvas></div>
-    <div class="panel"><div class="panel-head"><div><h3>Human review status</h3><p>Approval workflow distribution</p></div></div><div class="donut-wrap"><canvas id="reviewChart"></canvas><div class="donut-center"><b id="reviewTotal">0</b><small>items</small></div></div><div class="legend"><span><i class="lg green"></i>Approved</span><span><i class="lg amber"></i>Pending</span><span><i class="lg red"></i>Rejected</span></div></div>
-  </div>
-  <div class="panel"><div class="panel-head"><div><h3>Recent agent runs</h3><p>Latest activity across your QA workflows</p></div><button class="text-btn" onclick="showView('audit')">View audit log →</button></div><div id="recentRuns" class="table-wrap"></div></div>
-  <div class="notice"><b>Human-in-the-loop:</b> AI outputs are drafts. Review and approve test cases, failure hypotheses and evidence before relying on them.</div>
-</div>
-
-<div class="view" id="design">
- <div class="page-heading"><div><p class="eyebrow">AGENT 01 · TEST DESIGN</p><h1>AI Test Designer</h1><p class="muted">Turn requirements into structured, reviewable test scenarios.</p></div><span class="agent-status">● Agent ready</span></div>
- <div class="work-grid"><div class="panel form-panel"><h3>Requirement input</h3><label>Story / feature title</label><input id="storyTitle" placeholder="e.g. Customer payment transfer">
- <label>User story and business rules</label><textarea id="story" rows="7" placeholder="As a customer, I want to transfer funds between accounts so that..."></textarea>
- <label>Acceptance criteria <small>One criterion per line</small></label><textarea id="criteria" rows="4" placeholder="Given a valid account...&#10;When the transfer is submitted...&#10;Then the transaction is recorded..."></textarea>
- <label>Additional context <small>Optional</small></label><textarea id="context" rows="2" placeholder="Roles, integrations, limits, platform..."></textarea>
- <button class="primary full" onclick="runDesign()">✳ Generate test scenarios</button></div><div class="panel side-help"><div class="agent-big purple">✳</div><h3>What this agent does</h3><ul><li>Analyzes story and acceptance criteria</li><li>Identifies risks and coverage gaps</li><li>Drafts positive, negative and boundary tests</li><li>Creates human review items</li></ul><div class="mini-note">Outputs are drafts. Validate business rules and expected results with the product owner.</div></div></div>
- <div id="designOutput" class="output"></div>
-</div>
-
-<div class="view" id="triage">
- <div class="page-heading"><div><p class="eyebrow">AGENT 02 · FAILURE TRIAGE</p><h1>Failure Analyzer</h1><p class="muted">Investigate test failures and prioritize diagnostic hypotheses.</p></div><span class="agent-status">● Agent ready</span></div>
- <div class="work-grid"><div class="panel form-panel"><h3>Failure details</h3><label>Failure / test title</label><input id="failureTitle" placeholder="e.g. Payment API returns 504">
- <label>Test log / error output</label><textarea id="log" rows="9" placeholder="Paste stack trace, API response, test runner output or error log..."></textarea>
- <div class="two-input"><div><label>Expected result</label><textarea id="expected" rows="3" placeholder="Expected behavior"></textarea></div><div><label>Actual result</label><textarea id="actual" rows="3" placeholder="Observed behavior"></textarea></div></div>
- <button class="primary full" onclick="runTriage()">⌕ Analyze failure</button></div><div class="panel side-help"><div class="agent-big green">⌕</div><h3>Diagnostic capabilities</h3><ul><li>Classifies likely failure domain</li><li>Highlights clues found in logs</li><li>Suggests root-cause hypotheses</li><li>Recommends next diagnostic checks</li></ul><div class="mini-note">A suggested root cause is a hypothesis, not a confirmed diagnosis.</div></div></div>
- <div id="triageOutput" class="output"></div>
-</div>
-
-<div class="view" id="evidence">
- <div class="page-heading"><div><p class="eyebrow">AGENT 03 · TEST EVIDENCE</p><h1>Evidence & Reports</h1><p class="muted">Consolidate execution facts into a reviewable QA summary.</p></div><span class="agent-status">● Agent ready</span></div>
- <div class="work-grid"><div class="panel form-panel"><h3>Evidence input</h3><label>Report title</label><input id="eTitle" placeholder="e.g. Sprint 24 regression test">
- <label>Requirement / scope</label><textarea id="requirement" rows="3" placeholder="Describe what was validated..."></textarea>
- <label>Test cases (JSON array)</label><textarea id="testCases" rows="4" placeholder='[{"id":"TC-01","name":"Valid payment","expected":"Payment succeeds"}]'></textarea>
- <label>Execution results (JSON array)</label><textarea id="results" rows="5" placeholder='[{"id":"TC-01","status":"passed","evidence":"response-200.png"},{"id":"TC-02","status":"failed","evidence":"error.log"}]'></textarea>
- <label>Notes</label><textarea id="eNotes" rows="2" placeholder="Build, environment, limitations..."></textarea>
- <button class="primary full" onclick="runEvidence()">▤ Generate evidence summary</button></div><div class="panel side-help"><div class="agent-big purple">▤</div><h3>Report contents</h3><ul><li>Execution metrics and pass rate</li><li>Scope and test inventory</li><li>Observations and missing evidence</li><li>HTML, PDF and Excel exports</li></ul><div class="mini-note">Only supplied results are counted. The agent never claims tests ran when no results were supplied.</div></div></div>
- <div id="evidenceOutput" class="output"></div>
- <div class="panel export-panel"><div><h3>Export workspace reports</h3><p class="muted">Download current review queue and agent run history.</p></div><div class="export-actions"><a class="secondary" href="/api/reports/html" target="_blank">Open HTML</a><a class="secondary" href="/api/reports/pdf">Download PDF</a><a class="secondary" href="/api/reports/xlsx">Download Excel</a></div></div>
-</div>
-
-<div class="view" id="reviews">
- <div class="page-heading"><div><p class="eyebrow">GOVERNANCE</p><h1>Human Review Queue</h1><p class="muted">Approve, reject or return AI-generated drafts for revision.</p></div><span class="pill">Human approval required</span></div>
- <div class="panel"><div class="panel-head"><div><h3>Items awaiting review</h3><p>Every decision is recorded in the audit log.</p></div><button class="secondary" onclick="loadReviews()">↻ Refresh</button></div><div id="reviewsList"></div></div>
-</div>
-
-<div class="view" id="audit">
- <div class="page-heading"><div><p class="eyebrow">GOVERNANCE</p><h1>Audit Log</h1><p class="muted">Trace agent runs and human review actions.</p></div><button class="secondary" onclick="loadAudit()">↻ Refresh</button></div>
- <div class="panel"><div id="auditList" class="table-wrap"></div></div>
-</div>
-</section>
-<footer>Agentic QA Hub <span>·</span> Local-first demonstrator <span>·</span> AI outputs require human validation</footer>
-</main></div>
-<div id="toast" class="toast"></div>
-<script src="/static/app.js"></script>
-</body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agentic QA Hub Enterprise</title><link rel="stylesheet" href="/static/styles.css"><script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head><body><div class="layout"><aside class="sidebar"><div class="brand"><div class="logo">Q</div><div><b>Agentic QA Hub</b><small>Enterprise workspace</small></div></div><p class="navtitle">WORKSPACE</p><button class="nav active" data-page="dashboard">▦ <span>Dashboard</span></button><button class="nav" data-page="integrations">⌘ <span>Integrations</span></button><button class="nav" data-page="workitems">▤ <span>Work item browser</span></button><button class="nav" data-page="analysis">✳ <span>QA analysis</span></button><button class="nav" data-page="triage">⌕ <span>Failure triage</span></button><button class="nav" data-page="evidence">▧ <span>Evidence reports</span></button><button class="nav" data-page="reviews">✓ <span>Approval queue</span></button><button class="nav" data-page="audit">◷ <span>Audit log</span></button><div class="sidebarfoot">● Approval gate enabled<small>External writes require approval</small></div></aside><main><header><div>Workspace / <b id="pageName">Dashboard</b></div><span class="tag">LOCAL WORKSPACE</span></header><div class="content">
+<section class="page active" id="dashboard"><div class="heading"><div><small class="eyebrow">QUALITY INTELLIGENCE</small><h1>QA Command Center</h1><p>Connect delivery tools and orchestrate end-to-end QA analysis.</p></div><button class="primary" onclick="go('integrations')">Configure integrations →</button></div><div class="metrics"><div class="metric"><small>Agent runs</small><strong id="runs">0</strong></div><div class="metric"><small>Pending approvals</small><strong id="pending">0</strong></div><div class="metric"><small>Approved</small><strong id="approved">0</strong></div><div class="metric"><small>Rejected</small><strong id="rejected">0</strong></div></div><div class="twocol"><div class="panel"><h3>Agent activity</h3><canvas id="runsChart" height="180"></canvas></div><div class="panel"><h3>Approval distribution</h3><canvas id="approvalChart" height="180"></canvas></div></div><div class="panel"><h3>Recent runs</h3><div id="recent"></div></div><div class="callout">Human-in-the-loop: generated cases remain drafts. External writes occur only after individual approval.</div></section>
+<section class="page" id="integrations"><div class="heading"><div><small class="eyebrow">CONNECTIVITY</small><h1>Integrations</h1><p>Credentials are read from server-side .env and never exposed to the browser.</p></div><button class="secondary" onclick="loadStatus()">↻ Check connections</button></div><div class="integrations"><div class="panel"><h3>Jira Cloud</h3><p>Projects, JQL issues, links and issue creation/update.</p><div id="jiraStatus" class="status">Checking...</div><p class="help">Configure JIRA_BASE_URL, JIRA_EMAIL and JIRA_API_TOKEN in .env. Jira publishing uses the configured issue type; Xray/Zephyr native test entities require their own adapter.</p><button class="secondary" onclick="setSource('jira');go('workitems')">Browse Jira →</button></div><div class="panel"><h3>Azure DevOps</h3><p>Projects, WIQL work items, relations and native Test Cases.</p><div id="azdoStatus" class="status">Checking...</div><p class="help">Configure AZDO_ORG_URL, AZDO_PROJECT and AZDO_PAT in .env. Grant minimum required PAT scopes.</p><button class="secondary" onclick="setSource('azdo');go('workitems')">Browse Azure DevOps →</button></div></div><div class="panel"><h3>Environment configuration</h3><p class="help">Edit .env in the project root, save and restart FastAPI. Never paste credentials here or commit .env.</p><pre>JIRA_BASE_URL=https://your-domain.atlassian.net
+JIRA_EMAIL=you@company.com
+JIRA_API_TOKEN=your-token
+AZDO_ORG_URL=https://dev.azure.com/your-org
+AZDO_PROJECT=YourProject
+AZDO_PAT=your-pat</pre></div><div class="panel"><h3>Propose an update to an existing item</h3><p class="help">This creates a pending approval. Jira fields use Jira field names; Azure fields use reference names such as System.Title.</p><div class="formrow"><div><label>System</label><select id="uSource"><option value="jira">Jira</option><option value="azdo">Azure DevOps</option></select></div><div><label>Existing issue key / work item ID</label><input id="uId" placeholder="DEMO-123 or 12345"></div></div><label>Fields to update (JSON object)</label><textarea id="uFields" rows="3" placeholder="{&quot;summary&quot;:&quot;Approved new summary&quot;}"></textarea><button class="secondary" onclick="proposeUpdate()">Submit update for approval</button></div></section>
+<section class="page" id="workitems"><div class="heading"><div><small class="eyebrow">SOURCE SYSTEMS</small><h1>Work item browser</h1><p>Search and import requirements from Jira or Azure DevOps.</p></div></div><div class="panel"><div class="formrow"><div><label>Source</label><select id="source" onchange="sourceChanged()"><option value="jira">Jira</option><option value="azdo">Azure DevOps</option></select></div><div><label>Project</label><select id="project"><option value="">Select project</option></select></div></div><label>Query <small>JQL for Jira; WIQL for Azure DevOps. Leave blank for recent items.</small></label><textarea id="query" rows="3" placeholder="Enter JQL or WIQL"></textarea><button class="primary" onclick="searchItems()">Search work items</button><div id="searchResults" class="results"></div></div></section>
+<section class="page" id="analysis"><div class="heading"><div><small class="eyebrow">AGENTIC WORKFLOW</small><h1>Complete QA analysis</h1><p>Requirements, dependencies, risks, test design, regression and traceability.</p></div></div><div class="panel"><div class="formrow"><div><label>Source</label><select id="aSource"><option value="manual">Manual</option><option value="jira">Jira</option><option value="azdo">Azure DevOps</option></select></div><div><label>External ID</label><input id="aId" placeholder="DEMO-123 or 12345"></div></div><label>Requirement title</label><input id="aTitle" placeholder="User story title"><label>Description / user story</label><textarea id="aDescription" rows="6" placeholder="As a user, I want..."></textarea><label>Acceptance criteria <small>One per line</small></label><textarea id="aCriteria" rows="3" placeholder="Given... When... Then..."></textarea><label for="aInventory">Inventario de regresión (JSON)</label><textarea id="aInventory" rows="3" placeholder='[{"id":"TC-40","title":"Pago aprobado","stories":["PAY-123"],"automated":true}]'></textarea><button class="primary" onclick="runAnalysis()">✳ Run complete QA analysis</button></div><div id="analysisOutput"></div></section>
+<section class="page" id="triage"><div class="heading"><div><small class="eyebrow">FAILURE ANALYSIS AGENT</small><h1>Failure triage</h1><p>Classify failures and generate evidence-based diagnostic hypotheses.</p></div></div><div class="panel"><label>Failure title</label><input id="fTitle" placeholder="Payment API returns 504"><label>Log / error output</label><textarea id="fLog" rows="7" placeholder="Paste test log, stack trace or API error..."></textarea><div class="formrow"><div><label>Expected</label><textarea id="fExpected" rows="3"></textarea></div><div><label>Actual</label><textarea id="fActual" rows="3"></textarea></div></div><button class="primary" onclick="runTriage()">Analyze failure</button></div><div id="triageOutput"></div>
+<form class="panel" id="defectForm">
+<h2>Preparar reporte de defecto</h2>
+<label for="dSource">Destino</label><select id="dSource" name="source"><option value="jira">Jira</option><option value="azdo">Azure DevOps</option></select>
+<label for="dStory">Historia de origen</label><input id="dStory" name="external_id" required>
+<label for="dTitle">Título</label><input id="dTitle" name="title" required>
+<label for="dEnv">Entorno</label><input id="dEnv" name="environment" required>
+<label for="dBuild">Build o versión</label><input id="dBuild" name="build" required>
+<label for="dSteps">Pasos de reproducción</label><textarea id="dSteps" name="steps" required></textarea>
+<label for="dExpected">Resultado esperado</label><textarea id="dExpected" name="expected" required></textarea>
+<label for="dActual">Resultado observado</label><textarea id="dActual" name="actual" required></textarea>
+<label for="dEvidence">Referencia a la evidencia</label><input id="dEvidence" name="evidence" required>
+<button class="primary" type="submit">Enviar a revisión</button>
+</form></section>
+<section class="page" id="evidence"><div class="heading"><div><small class="eyebrow">EVIDENCE AGENT</small><h1>Evidence & reports</h1><p>Consolidate supplied execution results into reviewable QA evidence.</p></div></div><div class="panel"><label>Report title</label><input id="evTitle" placeholder="Sprint regression evidence"><label>Requirement / scope</label><textarea id="evReq" rows="3"></textarea><label>Test cases JSON array</label><textarea id="evCases" rows="3" placeholder='[{"id":"TC-01","title":"Valid flow"}]'></textarea><label>Execution results JSON array</label><textarea id="evResults" rows="4" placeholder='[{"id":"TC-01","status":"passed"},{"id":"TC-02","status":"failed"}]'></textarea><label>Notes</label><textarea id="evNotes" rows="2"></textarea><button class="primary" onclick="runEvidence()">Generate evidence summary</button></div><div id="evidenceOutput"></div><div class="panel"><h3>Export reports</h3><a class="secondary" href="/api/reports/html" target="_blank">HTML</a> <a class="secondary" href="/api/reports/pdf">PDF</a> <a class="secondary" href="/api/reports/xlsx">Excel</a></div></section>
+<section class="page" id="reviews"><div class="heading"><div><small class="eyebrow">HUMAN GOVERNANCE</small><h1>Approval queue</h1><p>Review analysis drafts and authorize external test case creation or updates.</p></div><button class="secondary" onclick="loadReviews()">↻ Refresh</button></div><div class="panel" id="reviewList"></div></section>
+<section class="page" id="audit"><div class="heading"><div><small class="eyebrow">GOVERNANCE</small><h1>Audit log</h1><p>Recorded imports, agent runs and human decisions.</p></div><button class="secondary" onclick="loadAudit()">↻ Refresh</button></div><div class="panel" id="auditList"></div></section>
+</div><footer>Agentic QA Hub Enterprise · AI drafts require human validation · Protect client data</footer></main></div><div id="toast"></div><script src="/static/app.js"></script></body></html>
