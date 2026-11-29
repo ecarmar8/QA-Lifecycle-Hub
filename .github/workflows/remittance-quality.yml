@@ -53,10 +53,11 @@ jobs:
         with:
           name: remittance-candidate
           path: |
-            remittance-quality-workbench/app.cjs
-            remittance-quality-workbench/smoke.cjs
-            remittance-quality-workbench/manual-scenarios.js
-            remittance-quality-workbench/quality-impact.cjs
+           remittance-quality-workbench/app.cjs
+           remittance-quality-workbench/smoke.cjs
+           remittance-quality-workbench/manual-scenarios.js
+           remittance-quality-workbench/scenario-catalog.json
+           remittance-quality-workbench/quality-impact.cjs
           if-no-files-found: error
 
   staging-smoke:
