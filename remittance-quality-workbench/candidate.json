@@ -1,0 +1,9 @@
+{
+  "source": "synthetic fixture",
+  "candidate": "prompt-v2",
+  "rows": [
+    {"id":"retry","retrieved":["REM-03"],"citations":["REM-01"],"answer_code":"RETURN_ORIGINAL_ID"},
+    {"id":"conflict","retrieved":["REM-02"],"citations":["REM-02"],"answer_code":"CONFLICT_409"},
+    {"id":"fx","retrieved":["REM-03"],"citations":["REM-03"],"answer_code":"GUARANTEE_EXCHANGE_RATE"}
+  ]
+}

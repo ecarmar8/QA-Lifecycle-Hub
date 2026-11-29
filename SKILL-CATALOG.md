@@ -39,3 +39,5 @@ Open this file in VS Code to choose the numbers for your command. Existing skill
 | **33** | [release-closure-and-monitoring](skills/release-closure-and-monitoring/SKILL.md) |
 | **34** | [ai-model-evaluation](skills/ai-model-evaluation/SKILL.md) |
 | **35** | [observability-test-design](skills/observability-test-design/SKILL.md) |
+| **36** | [jira-connection-and-story-discovery](skills/jira-connection-and-story-discovery/SKILL.md) |
+| **37** | [azure-devops-connection-and-story-discovery](skills/azure-devops-connection-and-story-discovery/SKILL.md) |
