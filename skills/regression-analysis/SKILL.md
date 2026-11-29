@@ -5,7 +5,7 @@ description: Select regression coverage based on impact and risk. Use during the
 
 # Select regression coverage based on impact and risk
 
-Skill 8
+Skill 12
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

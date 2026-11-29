@@ -5,7 +5,7 @@ description: Plan test preparation, execution, and business acceptance. Use duri
 
 # Plan test preparation, execution, and business acceptance
 
-Skill 10
+Skill 11
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

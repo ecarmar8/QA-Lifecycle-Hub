@@ -5,7 +5,7 @@ description: Prioritize coverage by product and delivery risk. Use during the re
 
 # Prioritize coverage by product and delivery risk
 
-Skill 4
+Skill 9
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

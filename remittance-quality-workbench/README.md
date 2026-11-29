@@ -23,9 +23,9 @@ Click **Run concurrent retry** again. The panel reports a failure, showing HTTP 
 
 With the app running, open your MCP-enabled agent in VS Code and reference the Hub's `QA-Hub-Chat.md` and this demo's `PAY-101.feature`. Ask:
 
-> Use skills 5 and 9 on PAY-101. Explore the transfer form at http://127.0.0.1:4173/ with Playwright MCP.
+> Use skills 14 and 13 on PAY-101. Explore the transfer form at http://127.0.0.1:4173/ with Playwright MCP.
 
-Skill 5 designs test cases and skill 9 chooses what to automate. Use the MCP tool calls to show what the agent observed in the browser. Use Playwright Test to run the repeatable assertions.
+Skill 14 designs test cases and skill 13 chooses what to automate. Use the MCP tool calls to show what the agent observed in the browser. Use Playwright Test to run the repeatable assertions.
 
 ## Run the Playwright suite
 
@@ -54,7 +54,7 @@ The page reads `results/gherkin.json`, which Playwright writes at the end of the
 ## Show your agents' work in the same browser
 
 1. In VS Code, provide PAY-101 and `agent-work.example.json` as context to the QA Hub agent.
-2. Say: **“Use skills 3, 4, 5, and 9 on PAY-101. Save the findings as agent-work.json using the example structure.”** Skill 3 analyzes dependencies, skill 4 assesses risk, skill 5 designs tests, and skill 9 recommends an automation strategy. In a chat without file access, save the returned JSON yourself.
+2. Say: **“Use skills 5, 9, 14, and 13 on PAY-101. Save the findings as agent-work.json using the example structure.”** Skill 5 analyzes dependencies, skill 9 assesses risk, skill 14 designs tests, and skill 13 recommends an automation strategy. In a chat without file access, save the returned JSON yourself.
 3. On the page, under **Agent work**, select `agent-work.json`. Expand each section. The reference next to each item links it to an acceptance criterion. The designed cases use Given, When, and Then.
 4. To verify the import, load `agent-work.example.json`. The page identifies it as a worked example. Load a generated report to review findings from a specific story.
 5. Open **Automated test results** below it to show what Playwright actually ran.
@@ -63,7 +63,7 @@ The page reads `results/gherkin.json`, which Playwright writes at the end of the
 
 Open [ml/train.py]he repository root's `SKILL-CATALOG.md` in VS Code. This catalog matches the numbered list in `QA-Hub-Chat.md`. Each number points to the corresponding `SKILL.md` in Agentic QA Hub.
 
-Under **Agent work**, the count comes from the cases in the imported agent report. Under **Automated test results**, the count comes from the Playwright checks that ran. AC1, AC2, and AC3 have one check each. AC4 has five inputs. An additional browser check verifies the AC2 result panel. Match acceptance criteria first, then evaluate the Given, When, and Then for each designed case. A shared criterion does not prove the designed case was automated. Ask the agent to use skill 7 to document coverage gaps in its review.
+Under **Agent work**, the count comes from the cases in the imported agent report. Under **Automated test results**, the count comes from the Playwright checks that ran. AC1, AC2, and AC3 have one check each. AC4 has five inputs. An additional browser check verifies the AC2 result panel. Match acceptance criteria first, then evaluate the Given, When, and Then for each designed case. A shared criterion does not prove the designed case was automated. Ask the agent to use skill 25 to document coverage gaps in its review.
 
 ## Train a small ML model in Python
 

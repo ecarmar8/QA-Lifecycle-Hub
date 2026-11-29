@@ -5,7 +5,7 @@ description: Select and maintain sustainable test automation. Use during the rel
 
 # Select and maintain sustainable test automation
 
-Skill 9
+Skill 13
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

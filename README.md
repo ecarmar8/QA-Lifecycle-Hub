@@ -31,8 +31,8 @@ flowchart TD
 
 ## Run the complete workflow
 
-1. **Analyze stories in the agent chat.** Attach the [sample story set](remittance-quality-workbench/STORIES.md) or retrieve your own stories. Open [ml/train.py]his repository in VS Code, choose the QA orchestrator, and open [the skill catalog](SKILL-CATALOG.md). Use **“Use skills 3, 4, 5, and 9 on PAY-101”** for a single story or **“Use skills 3, 4, 5, and 9 on all active stories”** for an existing list. Use 36 or 37 to collect stories from a configured connector.
-2. **Review and execute automation.** Ask skill 9 to map the cases to the existing Playwright tests and identify gaps. Ask skill 29 to run the approved local suite if the agent has terminal access. Otherwise, open a terminal in the workbench and run `npm test`. New agent-designed cases require implementation and review before appearing in test results.
+1. **Analyze stories in the agent chat.** Attach the [sample story set](remittance-quality-workbench/STORIES.md) or retrieve your own stories. Open this repository in VS Code, choose the QA orchestrator, and open [the skill catalog](SKILL-CATALOG.md). Use **“Use skills 5, 9, 14, and 13 on PAY-101”** for a single story or **“Use skills 5, 9, 14, and 13 on all active stories”** for an existing list. Use 1 or 2 to collect stories from a configured connector.
+2. **Review and execute automation.** Ask skill 13 to map the cases to the existing Playwright tests and identify gaps. Ask skill 30 to run the approved local suite if the agent has terminal access. Otherwise, open a terminal in the workbench and run `npm test`. New agent-designed cases require implementation and review before appearing in test results.
 3. **Train and evaluate the Python classifier.** Follow the Windows commands in section 4. Review the threshold trade-off and held-out results, then inspect the example with different references.
 4. **Open [ml/train.py]he evidence.** Start `npm start` in a workbench terminal and open [the workbench](http://127.0.0.1:4173/). Import the agent's JSON under **Agent work**. Open **Automated test results → Refresh results** for Passed, Failed, or Pending states and Given–When–Then details. In a separate terminal, `npm run report` opens Playwright's detailed report. In GitHub Actions, download **playwright-evidence** from the run summary.
 5. **Use manual verification for triage.** Reproduce a failure on the form, check the API result, and compare it with the Playwright trace. The dashboard and test runner use separate local instances.
@@ -43,8 +43,8 @@ Use local Hub credentials or a read connector already configured in your agent c
 
 | Skill | Credentials and scope | Example command with a connected client |
 | --- | --- | --- |
-| [36 · Jira Cloud](skills/jira-connection-and-story-discovery/SKILL.md) | Site URL, Atlassian account email, and API token in `JIRA_BASE_URL`, `JIRA_EMAIL`, and `JIRA_API_TOKEN`. The account needs access to the Jira project. | “Use skill 36 to retrieve story PAY-101.” |
-| [37 · Azure DevOps](skills/azure-devops-connection-and-story-discovery/SKILL.md) | Organization URL, project, and a PAT with Work Items read access in `AZDO_ORG_URL`, `AZDO_PROJECT`, and `AZDO_PAT`. The PAT represents the account that created it. | “Use skill 37 to retrieve work item 12345.” |
+| [1 · Jira Cloud](skills/jira-connection-and-story-discovery/SKILL.md) | Site URL, Atlassian account email, and API token in `JIRA_BASE_URL`, `JIRA_EMAIL`, and `JIRA_API_TOKEN`. The account needs access to the Jira project. | “Use skill 1 to retrieve story PAY-101.” |
+| [2 · Azure DevOps](skills/azure-devops-connection-and-story-discovery/SKILL.md) | Organization URL, project, and a PAT with Work Items read access in `AZDO_ORG_URL`, `AZDO_PROJECT`, and `AZDO_PAT`. The PAT represents the account that created it. | “Use skill 2 to retrieve work item 12345.” |
 
 Start the local Hub with Python 3.12 from the repository root:
 
@@ -61,13 +61,13 @@ Open [the local Hub](http://127.0.0.1:8000/), check **Integrations**, then open 
 1. Open [ml/train.py]he repository root in VS Code. Open [SKILL-CATALOG.md](SKILL-CATALOG.md) to see each number and its corresponding skill file.
 2. Select the repository's QA orchestrator in your compatible agent chat. If the client requires manually supplied instructions, load [QA-Hub-Chat.md](QA-Hub-Chat.md) once.
 3. Attach [PAY-101.feature](remittance-quality-workbench/PAY-101.feature) or paste its story and acceptance criteria. For Jira or Azure DevOps retrieval, use a configured read connector in the client.
-4. Say **“Use skills 3, 4, 5, and 9 on PAY-101.”** Skill 3 analyzes dependencies, 4 analyzes risks, 5 designs tests and 9 recommends what to automate.
+4. Say **“Use skills 5, 9, 14, and 13 on PAY-101.”** Skill 5 analyzes dependencies, 9 analyzes risks, 14 designs tests and 13 recommends what to automate.
 5. Ask the agent to save the findings as `remittance-quality-workbench/agent-work.json` using [agent-work.example.json](remittance-quality-workbench/agent-work.example.json) as the structure. Save the actual findings and cases in English. Keep reports containing internal work local.
 
 | Ask | What to expect |
 | --- | --- |
 | **Show skills.** | Numbered catalog. |
-| **Use skills 14, 18, 19, and 24 on this story.** | Ambiguities, QA access requirements, feasible outage simulation and proposed or approved nonfunctional metrics. |
+| **Use skills 4, 26, 28, and 19 on this story.** | Ambiguities, QA access requirements, feasible outage simulation and proposed or approved nonfunctional metrics. |
 | **Run a full STLC review for the active stories.** | Refinement, readiness, design, execution planning, evidence and release decisions. Work that needs additional access or evidence stays pending. |
 
 ## 2. Combine QA Hub with Playwright

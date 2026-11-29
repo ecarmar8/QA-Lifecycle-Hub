@@ -5,7 +5,7 @@ description: Analyze relationships between stories, components, and contracts. U
 
 # Analyze relationships between stories, components, and contracts
 
-Skill 3
+Skill 5
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

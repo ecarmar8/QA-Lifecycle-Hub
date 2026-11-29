@@ -5,7 +5,7 @@ description: Turn quality attributes into measurable tests. Use during the relev
 
 # Turn quality attributes into measurable tests
 
-Skill 6
+Skill 18
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

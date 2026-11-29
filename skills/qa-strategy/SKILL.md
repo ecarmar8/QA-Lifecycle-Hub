@@ -5,7 +5,7 @@ description: Define the quality strategy and coordinate the QA lifecycle. Use du
 
 # Define the quality strategy and coordinate the QA lifecycle
 
-Skill 1
+Skill 10
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

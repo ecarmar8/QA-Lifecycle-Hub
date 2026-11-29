@@ -5,7 +5,7 @@ description: Classify failures and propose diagnostic checks. Use during the rel
 
 # Classify failures and propose diagnostic checks
 
-Skill 11
+Skill 31
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

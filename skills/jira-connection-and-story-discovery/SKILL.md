@@ -5,7 +5,7 @@ description: Connect to Jira Cloud and retrieve stories.
 
 # Connect to Jira Cloud and retrieve stories
 
-Skill 36 · Work-item discovery
+Skill 1 · Work-item discovery
 
 1. Identify the connector already available to the agent, or ask the user to configure the existing local QA Hub integration. For the local setup, put `JIRA_BASE_URL` (your Jira Cloud site), `JIRA_EMAIL` (your Atlassian account email), and `JIRA_API_TOKEN` (an API token created by that account) in the repository root's `.env` and restart the Hub. Keep tokens out of chat, reports, and commits.
 2. Use the connector's read-only connection check, or open **Integrations** in the local Hub and check its status. The local adapter authenticates to the Jira Cloud REST API using the account email and API token. If access fails, ask the user to verify that the token is valid and the account can read the requested project. Record what is blocked.

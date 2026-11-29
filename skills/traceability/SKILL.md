@@ -5,7 +5,7 @@ description: Audit bidirectional traceability and effective coverage. Use during
 
 # Audit bidirectional traceability and effective coverage
 
-Skill 7
+Skill 25
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

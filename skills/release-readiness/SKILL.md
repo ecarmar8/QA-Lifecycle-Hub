@@ -5,7 +5,7 @@ description: Assess release readiness and plan production verification and follo
 
 # Assess release readiness and plan production verification and follow-up
 
-Skill 13
+Skill 36
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

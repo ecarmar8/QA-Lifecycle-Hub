@@ -5,7 +5,7 @@ description: Consolidate test evidence and support the release recommendation. U
 
 # Consolidate test evidence and support the release recommendation
 
-Skill 12
+Skill 34
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

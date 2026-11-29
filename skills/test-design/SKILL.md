@@ -5,7 +5,7 @@ description: Design testable and traceable functional test cases. Use during the
 
 # Design testable and traceable functional test cases
 
-Skill 5
+Skill 14
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

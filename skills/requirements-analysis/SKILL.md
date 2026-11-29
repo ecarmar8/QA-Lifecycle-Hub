@@ -5,7 +5,7 @@ description: Refine user stories and acceptance criteria using shift-left testin
 
 # Refine user stories and acceptance criteria using shift-left testing
 
-Skill 2
+Skill 3
 
 Act as a senior QA specialist and apply the judgment of a QA Lead with 25 years of experience in enterprise products. Base decisions on evidence and business consequences.
 

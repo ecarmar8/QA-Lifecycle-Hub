@@ -5,7 +5,7 @@ description: Connect to Azure DevOps and retrieve stories.
 
 # Connect to Azure DevOps and retrieve stories
 
-Skill 37 · Work-item discovery
+Skill 2 · Work-item discovery
 
 1. Identify the connector already available to the agent, or ask the user to configure the existing local QA Hub integration. For the local setup, put `AZDO_ORG_URL` (your organization URL), `AZDO_PROJECT` (your project), and `AZDO_PAT` (a personal access token created by your Azure DevOps account with Work Items read access) in the repository root's `.env` and restart the Hub. Keep tokens out of chat, reports, and commits.
 2. Use the connector's read-only connection check, or open **Integrations** in the local Hub and check its status. The local adapter authenticates to the Azure DevOps REST API using the personal access token. If access fails, ask the user to verify that the token is valid and the account can read the requested project. Record what is blocked.
