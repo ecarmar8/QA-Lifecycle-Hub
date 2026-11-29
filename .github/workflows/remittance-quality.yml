@@ -1,0 +1,75 @@
+name: Playwright QA
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 7,18 * * 1-5'
+      timezone: America/Bogota
+  workflow_dispatch:
+    inputs:
+      demo_bug:
+        description: Simulate duplicate remittance regression
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: remittance-quality-workbench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: remittance-quality-workbench/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run Playwright quality gate
+        run: npm test
+        env:
+          DEMO_BUG: ${{ inputs.demo_bug == true && '1' || '0' }}
+      - run: python eval.py baseline.json
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-evidence
+          path: |
+            remittance-quality-workbench/playwright-report/
+            remittance-quality-workbench/test-results/
+            remittance-quality-workbench/results/
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: remittance-candidate
+          path: |
+            remittance-quality-workbench/app.cjs
+            remittance-quality-workbench/smoke.cjs
+            remittance-quality-workbench/manual-scenarios.js
+            remittance-quality-workbench/quality-impact.cjs
+          if-no-files-found: error
+
+  staging-smoke:
+    name: Deploy to ephemeral staging and run smoke
+    needs: quality
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: remittance-candidate
+      - name: Start candidate and test deployment
+        run: node smoke.cjs
