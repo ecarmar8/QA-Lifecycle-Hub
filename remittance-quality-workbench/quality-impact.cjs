@@ -37,17 +37,19 @@ function renderQualityImpact(report, { standalone = false } = {}) {
   const contained = report.defects.filter(row => row.status === 'Verified before release');
   const escaped = report.defects.filter(row => row.status === 'Escaped to production');
   const resolved = contained.length + escaped.length;
+  const productionComplete = report.productionEvidenceComplete === true;
+  const gaps = Array.isArray(report.missingEvidence) ? report.missingEvidence : [];
   const metrics = [
     ['High-priority risks mitigated', percent(verifiedRisks, criticalRisks.length), 'Verified mitigated high or critical risks ÷ all high or critical risks × 100', verifiedRisks + ' of ' + criticalRisks.length + ' risks', residual ? 'warn' : 'good'],
     ['Residual high-priority risks', residual, 'High or critical risks − verified mitigated high or critical risks', 'Includes open, accepted and unknown risks', residual ? 'warn' : 'good'],
     ['Defects caught and verified before release', contained.length, 'Count of distinct QA defects fixed and retested before release', contained.filter(high).length + ' high or critical', 'good'],
-    ['Production defect escape rate', percent(escaped.length, resolved), 'Escaped defects ÷ (verified pre-release defects + escaped defects) × 100', escaped.length + ' escaped of ' + resolved + ' classified defects', escaped.length ? 'bad' : 'good'],
+    ['Production defect escape rate', productionComplete ? percent(escaped.length, resolved) : 'N/A', 'Escaped defects ÷ (verified pre-release defects + escaped defects) × 100', productionComplete ? escaped.length + ' escaped of ' + resolved + ' classified defects' : 'Production evidence incomplete', escaped.length ? 'bad' : 'good'],
   ];
   const chartData = [
     [verifiedRisks, criticalRisks.length, 'High or critical risks'],
     [residual, criticalRisks.length, 'High or critical risks'],
     [contained.length, report.defects.length, 'All logged defects'],
-    [escaped.length, resolved, 'Classified defects'],
+    [escaped.length, productionComplete ? resolved : 0, 'Classified defects with complete production evidence'],
   ];
   const segments = [
     ['Verified before release', contained.length, 'good'],
@@ -88,6 +90,7 @@ small{display:block;color:#334b64}@media print{body{background:#fff}header,artic
     '</small><p>' + escape(note) + '</p></div><p class="formula"><strong>Formula</strong><br>' +
     escape(formula) + '</p></div></article>';
 }).join('')}</section>
+${gaps.length ? '<section class="surface"><h2>Evidence gaps</h2><ul>' + gaps.map(gap => '<li>' + escape(gap) + '</li>').join('') + '</ul></section>' : ''}
 <section class="surface"><h2>Defect outcomes</h2><div class="bar" aria-label="Defect outcome distribution">${segments.filter(([, count]) => count)
   .map(([label, count, tone]) => '<span class="segment ' + tone + '" style="flex:' + count + '" title="' +
     escape(label + ': ' + count + ' (' + percent(count, report.defects.length) + ')') + '"></span>').join('')}</div>

@@ -22,3 +22,12 @@ Prioritize business impact and actions that affect a decision. Consolidate repea
 3. Summarize findings, outstanding critical checks, open defects, and residual risk. Distinguish supplied results from claims that require more data.
 4. Apply the release-readiness criteria when release context is available. Recommend release, conditional release, a hold, or an insufficient-evidence decision. Give the rationale and flag the decision for human review.
 5. For the API response, return executive_summary and release_recommendation as strings, and observations and missing_evidence as lists of strings. Counts, the reference, and notes are supplied separately.
+
+## Export release KPI evidence
+
+When asked to prepare KPI evidence, read the reviewed risk register and defect records for one release, the production observation window, and any relevant Playwright retest runs. Use agent findings to identify candidate links. Export reviewed records only. An agent finding alone does not establish a reviewed risk, and a passing check alone does not establish a historical defect or a verified fix.
+
+- Write `remittance-quality-workbench/quality-impact-data.json` when the client has file access. Otherwise return the JSON for the user to save. Use the structure of `remittance-quality-workbench/quality-impact.sample.json` without copying its fictional records. State the release, observation window, and actual sources in `release`, `window`, and `source`.
+- Set `productionEvidenceComplete` to true only if the production defect source was reviewed and its coverage is sufficient for the stated release and observation window. Otherwise set it to false and explain the gap in `missingEvidence` (an array of strings). Use empty arrays when no reviewed records are available.
+- Give each risk or defect one unique ID and preserve its actual severity. Write `evidence` with source IDs or links and, where available, the run ID, check, build, environment, and date. Assign `Mitigated` only when verification demonstrates the control for that risk. Assign `Verified before release` only for a recorded defect linked to a fix and successful pre-release retest. Assign `Escaped to production` only from a confirmed production record. Preserve open or unknown statuses when evidence is incomplete.
+- List exclusions and unresolved conflicts in `missingEvidence`. The dashboard calculates the KPI values. Report the path written and the evidence gaps. If release scope or observation window is missing, ask for it before exporting and preserve any existing report.

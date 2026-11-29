@@ -2,6 +2,7 @@
   "release": "USD remittance controls",
   "window": "Release R12 · Illustrative 14-day observation",
   "source": "Synthetic demonstration data",
+  "productionEvidenceComplete": true,
   "risks": [
     {"id":"R-01","item":"Duplicate payment after retry","severity":"Critical","status":"Mitigated","evidence":"PAY-101 AC2 replay verified"},
     {"id":"R-02","item":"Cross-transfer reference collision","severity":"High","status":"Mitigated","evidence":"PAY-102 AC5 isolation verified"},

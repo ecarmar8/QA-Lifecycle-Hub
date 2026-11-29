@@ -143,3 +143,11 @@ To preview that dataset in the workbench, set `$env:QUALITY_IMPACT_DATA = 'quali
 The scenario selector includes every acceptance criterion and all five AC4 input variations. The **Reproduce this scenario** button opens the selected automated result in the manual harness. AC8 opens the browser form for field validation.
 
 **Quality impact report** and `npm run report:impact` read `quality-impact-data.json` by default. Without that file the page asks for evidence and the export exits with an error. Use `quality-impact.sample.json` only to learn the schema or opt into a synthetic preview. Populate the real input from reviewed risk and defect records for the same release and observation window. Use one record per unique ID and provide evidence for classifications. Run the export again after updating the input. Playwright and CI produce execution evidence, which must be linked to reviewed records before it contributes to management indicators.
+
+### Generate KPI evidence with skill 34
+
+After the Playwright run, open the approved release records and the latest test evidence in your agent client. Add the actual risk register, defect records, release scope, and production observation window to the context. Ask:
+
+> Use skill 34 to prepare KPI evidence for this release.
+
+Review the generated `quality-impact-data.json` before using it for reporting. Reload **Quality impact report** to see the calculated KPIs, charts, formulas, and evidence gaps. The escape rate stays unavailable until production evidence has been reviewed for the stated window. Run `npm run report:impact` to export the HTML report.

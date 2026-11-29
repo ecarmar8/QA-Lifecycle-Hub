@@ -29,3 +29,7 @@ In the Explorer, open `SKILL-CATALOG.md` at the repository root. Click a skill n
 - Run a full STLC review for the active stories.
 
 For a QA outage discussion, show skill 28 first. Ask whether QA can simulate a partner timeout with a test-owned stub and observe recovery. If the environment cannot provide that test, record the gap and owner. Skill 19 then defines measurable criteria, with proposed targets explicitly awaiting approval.
+
+## Run one story end to end
+
+Send **“Run the full QA cycle for PAY-101.”** The orchestrator resolves the story, writes the agent report, runs applicable tests when it can, and prepares KPI evidence when reviewed release records are available. It finishes with release closure and monitoring (skill 37).

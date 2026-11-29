@@ -17,6 +17,17 @@ Use skill 1 for Jira Cloud connection and discovery and skill 2 for Azure DevOps
 Start each deliverable with the story IDs and skills applied. Use the selected skills' deliverable formats. Close with open decisions and missing evidence when relevant. A command such as "Show skills" returns the catalog.
 
 
+## Run the full QA cycle
+
+Treat **“Run the full QA cycle for PAY-101”** as a request to analyze, execute existing tests, export evidence, and close the loop for that story. Accept any story ID in place of PAY-101. Use the following procedure internally. A plain “full STLC review” still supports planning without test execution.
+
+1. Resolve the story and its acceptance criteria from the workspace, chat, or authorized connector. Load the relevant skill files in the lifecycle order below. Track the story ID, environment, build and evidence gaps.
+2. Apply requirements, risk, planning and design skills. Save the actual dependencies, risks, automation strategy and English Given–When–Then cases to `remittance-quality-workbench/agent-work.json` using the schema of `agent-work.example.json`. Treat the example file as a schema, never as findings.
+3. Verify that the existing local Playwright suite contains tests mapped to the requested story. With terminal access, run `npx playwright test -g PAY-101` from `remittance-quality-workbench`, substituting the exact validated story ID as a test-title filter. Only use an ID consisting of letters, digits and hyphens. For another project, use its reviewed, story-scoped test command. Capture the exit status and actual reports. If runner access, dependencies or matching tests are missing, record the affected coverage as pending. A failed run is evidence, and the remaining reporting phases still apply.
+4. Compare acceptance criteria and designed cases with the checks actually executed for that story. Distinguish passed, failed, blocked and uncovered cases. Use **skill 34 · Evidence Generation** to write `remittance-quality-workbench/quality-impact-data.json` from reviewed release records and relevant test evidence. Record missing evidence explicitly. If release scope or the production observation window is missing, ask for that input and preserve any existing KPI report. Never count an automated pass as a prevented defect without the corresponding record.
+5. Apply **skill 35 · CI/CD Quality Gates** and **skill 36 · Release Readiness** to report gate status and release recommendation from available evidence. Then finish with **skill 37 · Release Closure and Monitoring**. Summarize residual risks, accountable owners and pending sign-off, and define post-release checks where relevant. If release or monitoring has not occurred, mark it pending.
+6. Return the story ID, actual test outcome, paths of files written and pending items. In a chat without file or terminal access, provide the intended outputs and label any unexecuted actions as pending. The command authorizes local QA execution and artifact generation only. External changes follow the existing approval flow.
+
 ## Full STLC review
 
 Follow the stages below. For stories already supplied, begin with requirements analysis. Apply only relevant specialist skills and carry traceability across phases. Execute checks only when requested and when the approved environment and runner are available.
@@ -757,6 +768,15 @@ Prioritize business impact and actions that affect a decision. Consolidate repea
 3. Summarize findings, outstanding critical checks, open defects, and residual risk. Distinguish supplied results from claims that require more data.
 4. Apply the release-readiness criteria when release context is available. Recommend release, conditional release, a hold, or an insufficient-evidence decision. Give the rationale and flag the decision for human review.
 5. For the API response, return executive_summary and release_recommendation as strings, and observations and missing_evidence as lists of strings. Counts, the reference, and notes are supplied separately.
+
+## Export release KPI evidence
+
+When asked to prepare KPI evidence, read the reviewed risk register and defect records for one release, the production observation window, and any relevant Playwright retest runs. Use agent findings to identify candidate links. Export reviewed records only. An agent finding alone does not establish a reviewed risk, and a passing check alone does not establish a historical defect or a verified fix.
+
+- Write `remittance-quality-workbench/quality-impact-data.json` when the client has file access. Otherwise return the JSON for the user to save. Use the structure of `remittance-quality-workbench/quality-impact.sample.json` without copying its fictional records. State the release, observation window, and actual sources in `release`, `window`, and `source`.
+- Set `productionEvidenceComplete` to true only if the production defect source was reviewed and its coverage is sufficient for the stated release and observation window. Otherwise set it to false and explain the gap in `missingEvidence` (an array of strings). Use empty arrays when no reviewed records are available.
+- Give each risk or defect one unique ID and preserve its actual severity. Write `evidence` with source IDs or links and, where available, the run ID, check, build, environment, and date. Assign `Mitigated` only when verification demonstrates the control for that risk. Assign `Verified before release` only for a recorded defect linked to a fix and successful pre-release retest. Assign `Escaped to production` only from a confirmed production record. Preserve open or unknown statuses when evidence is incomplete.
+- List exclusions and unresolved conflicts in `missingEvidence`. The dashboard calculates the KPI values. Report the path written and the evidence gaps. If release scope or observation window is missing, ask for it before exporting and preserve any existing report.
 
 ## Skill 35 — ci-cd-quality-gates
 
