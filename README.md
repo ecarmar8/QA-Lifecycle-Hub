@@ -1,42 +1,153 @@
-# Agentic QA Hub Enterprise
+# Agentic QA Hub
 
-A local FastAPI and SQLite QA workspace and a repository-based agent workflow. Open `SKILL-CATALOG.md` in VS Code to find all 35 numbered skills. Each link opens the corresponding `SKILL.md`, where the same number appears below the title.
+**Turn a user story into a QA decision backed by evidence.** Agentic QA Hub brings together 35 numbered QA skills, a runnable Playwright suite, business-readable Gherkin results, and small Python examples for machine learning and LLM evaluation.
 
-## Work with the agent in VS Code
+The remittance demo follows **PAY-101**, a story about a customer who retries a payment after an uncertain response. The business rule is that the retry must never create a second payment.
 
-Open this repository as a folder. Select the repository's QA orchestrator in a compatible agent chat. If the client uses manually supplied instructions, load `QA-Hub-Chat.md` once. Paste a story, reference a story file, or use an authorized read connector to retrieve it.
+[Skill catalog](SKILL-CATALOG.md) · [Agent quickstart](CHAT-QUICKSTART.md) · [Remittance scenarios](playwright-demo/PAY-101.feature) · [Workflow](.github/workflows/playwright-demo.yml)
 
-- “Show skills.”
-- “Use skills 14, 15, 17, 18, and 19 on this story.”
-- “Use skills 5, 6, and 24 on this story.”
-- “Run a full STLC review for the active stories.”
+## From story to evidence
 
-See `CHAT-QUICKSTART.md` for usage and rehearsal. The agent workflow reads the repository skills or the embedded instructions in the portable chat file. In the FastAPI workspace, the existing analysis, evidence, and triage workflows load their configured roles. Use the repository agent for explicit numbered selection and full lifecycle review.
-
-## Start the local workspace on Windows
-
-Use Python 3.12 and run these commands from this folder:
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```mermaid
+flowchart TD
+    S["User story"] --> Q["QA Hub skills"]
+    Q --> R["Risks, dependencies and scenarios"]
+    R --> B["Playwright MCP explores the browser"]
+    R --> P["Playwright agents draft automation"]
+    B --> T["Playwright Test runs reviewed checks"]
+    P --> T
+    T --> E["Gherkin results and traces"]
+    T --> G["GitHub Actions quality gate"]
+    G -->|"Passes on main"| D["Temporary staging smoke"]
 ```
 
-Open [the local workspace](http://127.0.0.1:8000). The local mode applies QA rules without model credentials. Back up `data/` and preserve the SQLite database if updating an existing installation.
+| Component | Responsibility | Evidence to show |
+| --- | --- | --- |
+| QA Hub | Assess requirements, dependencies, business risks and testability. Design scenarios and choose automation layers. | Story references, risks, cases and recommendations. |
+| Playwright MCP | Give a compatible agent tools to interact with the running browser. | Browser tool calls and observed form behavior. |
+| Playwright test agents | Planner explores and plans. Generator drafts tests. Healer investigates test failures and proposes or applies repairs. | Reviewable plan and test changes. |
+| Playwright Test | Execute assertions against the application and capture failures. | Status, Given–When–Then outcome, HTML report and traces. |
+| Python | Train a small classifier and separately check structured LLM evaluation examples. | Learned rule, missed duplicates, false alerts and evaluation output. |
 
-## Configure integrations
+## 1. Ask the QA Hub agent to analyze a story
 
-- Set `QA_REVIEWER_USER` and `QA_REVIEWER_PASSWORD` before importing project data. This local pilot uses one reviewer account.
-- For Jira Cloud, configure `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`, and the project's `JIRA_ACCEPTANCE_FIELD` if needed. Verify `JIRA_TEST_ISSUE_TYPE` and `JIRA_BUG_ISSUE_TYPE`. Projects using Xray, Zephyr, or additional mandatory fields may need adapters or configuration.
-- For Azure DevOps, configure `AZDO_ORG_URL`, `AZDO_PROJECT`, `AZDO_PAT`, and `AZDO_ACCEPTANCE_FIELD` if needed. Verify access and available work item types.
-- Restart the workspace. Check **Integrations**, then use **Work item browser** to search with JQL or WIQL and import a story. Review its description and acceptance criteria before analysis.
-- Supply any existing regression cases to **QA analysis** using entries such as `{"id":"TC-40","title":"Approved payment","stories":["PAY-123"],"automated":true}`. Review analyses, cases, and defect drafts in **Approval queue**. Keep external writes disabled during demonstrations.
-- To enable approved external writes, set `QA_EXTERNAL_WRITES=true` and use a reviewer password of at least 16 characters. Verify on a test project with scoped permissions. If a review is stuck in `publishing` or `needs_reconciliation`, inspect the destination before drafting another write.
-- For model-assisted analysis in the workspace, configure `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, and `ANTHROPIC_MODEL`. Use authorized data and redact secrets and personal information. The **Audit log** records decisions and actions. A shared deployment requires individual identities, authorization, HTTPS, and secrets management.
+1. Open the repository root in VS Code. Open [SKILL-CATALOG.md](SKILL-CATALOG.md) to see each number and its corresponding skill file.
+2. Select the repository's QA orchestrator in your compatible agent chat. If the client requires manually supplied instructions, load [QA-Hub-Chat.md](QA-Hub-Chat.md) once.
+3. Attach [PAY-101.feature](playwright-demo/PAY-101.feature) or paste its story and acceptance criteria. For Jira or Azure DevOps retrieval, use a configured read connector in the client.
+4. Say **“Use skills 3, 4, 5, and 9 on PAY-101.”** Skill 3 analyzes dependencies, 4 analyzes risks, 5 designs tests and 9 recommends what to automate.
+5. Ask the agent to save the findings as `playwright-demo/agent-work.json` using [agent-work.example.json](playwright-demo/agent-work.example.json) as the structure. Save the actual findings and cases in English. Keep reports containing internal work local.
 
-## Demonstrate Playwright and Python
+| Ask | What to expect |
+| --- | --- |
+| **Show skills.** | Numbered catalog. |
+| **Use skills 14, 18, 19, and 24 on this story.** | Ambiguities, QA access requirements, feasible outage simulation and proposed or approved nonfunctional metrics. |
+| **Run a full STLC review for the active stories.** | Refinement, readiness, design, execution planning, evidence and release decisions. Work that needs additional access or evidence stays pending. |
 
-Open `playwright-demo/README.md`. The remittance page displays imported agent findings and executed Playwright results in plain English. The numbered skill catalog is in VS Code. The Python example trains and evaluates a small decision tree on synthetic data.
+## 2. Combine QA Hub with Playwright
+
+Use the agent's reviewed AC2 scenario as the handoff. With the app running, ask an MCP-enabled client to open `http://127.0.0.1:4173/` and inspect **Run concurrent retry**. If Playwright's test agents are configured in your client, give Planner or Generator the same scenario and review the proposed locators, data and assertions before accepting a code change. When a failure is investigated, preserve the business assertion that only one transfer is created.
+
+```gherkin
+Scenario: Return one transfer for two identical requests
+  Given a valid transfer amount and a new request reference
+  When two requests use the same reference and amount at the same time
+  Then one request creates a transfer and the other returns the existing transfer
+  And both responses contain the same transfer ID
+```
+
+The API check expects HTTP 201 for creation and HTTP 200 for replay. The browser check verifies the result the customer sees. QA Hub supplies the business intent and the test runner supplies execution evidence.
+
+## 3. Run and review the full suite
+
+From the repository root in PowerShell:
+
+```powershell
+cd playwright-demo
+npm ci
+npx playwright install chromium
+npm test
+npm start
+```
+
+Open [the remittance page](http://127.0.0.1:4173/). Under **Agent work**, load the report generated by your agent. Under **Automated test results**, expand a check to see **Given / When / Then / Actual result**. Stop the server with **Ctrl+C** before rerunning the suite.
+
+| Where | What to look for |
+| --- | --- |
+| [PAY-101.feature](playwright-demo/PAY-101.feature) | Expected business behavior in English. |
+| [transfers.spec.ts](playwright-demo/tests/transfers.spec.ts) | API assertions, browser assertions and five invalid input examples. |
+| `playwright-demo/results/gherkin.json` | Latest actual run used by the demo UI. |
+| `npm run report` from `playwright-demo` | Detailed HTML report and links to available failure traces. |
+
+The baseline suite contains nine checks. Compare inputs and expected outcomes before claiming an agent-designed scenario is covered. An acceptance criterion can have several checks. Use a Page Object when browser controls are shared, fixtures for isolated setup, and data-driven cases for input coverage. Screenplay becomes useful when multiple roles share tasks across screens or channels.
+
+## 4. Train ML and evaluate an LLM
+
+```mermaid
+flowchart TD
+    A["Labeled synthetic transfers"] --> B["Train a decision tree"]
+    B --> C["Predict on separate examples"]
+    C --> D["Compare missed duplicates and false alerts"]
+    D --> E["Review errors and improve data"]
+    E --> B
+```
+
+From `playwright-demo`:
+
+```powershell
+py -3.12 -m venv .ml-venv
+.\.ml-venv\Scripts\python.exe -m pip install -r ml/requirements.txt
+.\.ml-venv\Scripts\python.exe ml/train.py
+```
+
+Open [ml/train.py](playwright-demo/ml/train.py). The classifier uses whether two requests share a reference and amount to predict whether a reviewer should inspect the pair. Point to `fit()` for training and `predict()` for evaluation. The baseline misses two duplicates and the decision tree flags both on four synthetic evaluation examples. The data are deliberately small and repeat feature patterns. In a real system, use a representative split and review errors by business impact. Persist the trained model and its feature schema if a later run needs to reuse the weights. This demo trains and evaluates on each invocation.
+
+The QA agent uses a pretrained language model and authored skills. The Python decision tree is trained separately. [eval.py](playwright-demo/eval.py) checks a small labeled LLM evaluation set and can score answer codes, retrieval hits and citation IDs. To rehearse with a real model, [use the live exercise](playwright-demo/PROMPT-CLAUDE.md), save its JSON and inspect the answer text against the source. The CI baseline uses a synthetic fixture to verify the evaluator. A production model gate would require candidate outputs, representative cases and agreed thresholds.
+
+## 5. Configure CI/CD in the existing GitHub repository
+
+**Continuous integration (CI)** runs automated checks whenever a change is proposed or merged. **Continuous delivery (CD)** takes a candidate that passed CI and verifies it in a delivery environment. This repository demonstrates CD with a temporary staging smoke test. The environment ends when the job finishes.
+
+```mermaid
+flowchart TD
+    A["Push, pull request, schedule or manual run"] --> B["Install dependencies and Chromium"]
+    B --> C["Run Playwright and the fixture evaluator"]
+    C --> R["Save reports and traces"]
+    C -->|"Passes on main"| P["Package the tested candidate"]
+    P --> S["Start candidate and run staging smoke"]
+```
+
+### Install the workflow
+
+1. On GitHub, open the repository's **Code** tab and select `main`.
+2. If `.github/workflows/playwright-demo.yml` exists, open it and use the pencil to edit it. Otherwise, select **Add file → Create new file** and enter that exact path. The workflow belongs under the repository root.
+3. Paste the provided workflow, select **Commit directly to main** if permitted, and commit. If branch protections require review, merge through a pull request.
+4. Open **Actions → Playwright QA → Run workflow**, choose `main` and run it. Leave **Simulate duplicate remittance regression** unchecked for the first run.
+5. Open the run. Under **quality**, inspect the Playwright step, then download **playwright-evidence** from **Summary → Artifacts**. Confirm that **staging-smoke** ran. Repeat manually with the regression option checked to show a failed check and the skipped delivery job.
+
+### Change the execution hours
+
+The provided schedule runs Monday through Friday at **7:17 a.m. and 6:17 p.m. Colombia time**. Edit the existing `schedule` inside `on` and commit it to the default branch.
+
+```yaml
+  schedule:
+    - cron: '17 7,18 * * 1-5'
+      timezone: America/Bogota
+```
+
+Read the five fields as **minute, hour, day of month, month, day of week**.
+
+| Schedule in Colombia | Cron expression |
+| --- | --- |
+| Monday–Friday at 7:17 a.m. and 6:17 p.m. | `17 7,18 * * 1-5` |
+| Every day at 8:15 p.m. | `15 20 * * *` |
+| Mondays at 9:30 a.m. | `30 9 * * 1` |
+
+A manual run verifies that the jobs work. A later run labeled **schedule** verifies that the trigger fired. GitHub may queue scheduled runs during busy periods. Check that the workflow is active and present on the default branch if the scheduled run does not appear. See [GitHub Actions trigger documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
+## Interview walkthrough
+
+1. Show the risk and the Given–When–Then scenario created by QA Hub.
+2. Show Playwright MCP inspecting the form and explain where Planner, Generator and Healer fit.
+3. Run the suite and open the plain-English AC2 result.
+4. Run the Python classifier and explain missed duplicates and false alerts. Show the LLM evaluator as a separate test activity.
+5. Open GitHub Actions and show the actual run, report artifacts and temporary staging smoke job.
